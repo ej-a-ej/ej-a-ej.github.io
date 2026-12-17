@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.eja.totonoeru",
+        "sha256_cert_fingerprints": ["8C:E1:77:48:91:69:FA:B5:D8:B1:B8:63:0A:C9:21:7F:BC:CB:68:B2:D4:4D:EA:12:56:39:E1:AF:90:9C:9C:48"]
+      }
+    }]
