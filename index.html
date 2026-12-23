@@ -287,6 +287,8 @@ const CATS=['Projet','Domaine','Ressource','Lieu'];const PAL=['#5f8d6b','#c07a45
 const UILANGS=['fr','en','es','pt','it','de','nl','pl','uk','ru','tr','ar','fa','ur','hi','bn','id','vi','zh','ja','ko','sw','ha','yo','wo','am'];
 const UILANG_NAMES={fr:'Français',en:'English',es:'Español',ar:'العربية',ur:'اردو',fa:'فارسی',zh:'中文',tr:'Türkçe',sw:'Kiswahili',pt:'Português',de:'Deutsch',ja:'日本語',am:'አማርኛ',ru:'Русский',it:'Italiano',nl:'Nederlands',pl:'Polski',uk:'Українська',hi:'हिन्दी',bn:'বাংলা',id:'Bahasa Indonesia',vi:'Tiếng Việt',ko:'한국어',ha:'Hausa',yo:'Yorùbá',wo:'Wolof'};
 let UILANG='fr';try{UILANG=localStorage.getItem('totonoeru-language')||''}catch(e){}
+/* la vitrine transmet la langue choisie (?l=ar) : elle sert pour cette visite, et ne remplace pas un réglage déjà enregistré */
+let LANGV=(/[?&]l=([a-z]{2})(?:&|$)/.exec(location.search)||[])[1]||'';const LANGG=UILANG;if(UILANGS.includes(LANGV)){UILANG=LANGV;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}else LANGV='';
 /* premier lancement : langue du téléphone si elle est disponible, sinon anglais */
 if(!UILANG){try{UILANG=((navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(x=>String(x).toLowerCase().split(/[-_]/)[0]).find(x=>UILANGS.includes(x)))||'en'}catch(e){UILANG='en'}}
 if(!UILANGS.includes(UILANG))UILANG='fr';
@@ -478,7 +480,7 @@ Object.assign(I18N.am=I18N.am||{},{"pistes.open": "🌱 ሊመጣ የሚችለ�
 const t=k=>(I18N[UILANG]&&I18N[UILANG][k])||(I18N.en&&I18N.en[k])||(I18N.fr&&I18N.fr[k])||k;
 const LOCALE=()=>({fr:'fr-FR',en:'en-GB',es:'es-ES',ar:'ar',ur:'ur-PK',fa:'fa-IR',zh:'zh-CN',tr:'tr-TR',sw:'sw-KE',pt:'pt-BR',de:'de-DE',ja:'ja-JP',am:'am-ET',ru:'ru-RU'})[UILANG]||'fr-FR';
 function fillLanguageSelectors(){['uiLang','welcomeLang'].forEach(id=>{let el=document.getElementById(id);if(!el)return;el.innerHTML=UILANGS.map(code=>`<option value="${code}">${UILANG_NAMES[code]||code}</option>`).join('');el.value=UILANG})}
-function applyLang(){document.documentElement.lang=UILANG;document.documentElement.dir=['ar','ur','fa'].includes(UILANG)?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder)});document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));fillLanguageSelectors();let nc=document.getElementById('newCategory');if(nc)nc.innerHTML=CATS.map(c=>`<option value="${c}">${t('cat.'+c)}</option>`).join('');try{localStorage.setItem('totonoeru-language',UILANG)}catch(e){}if(typeof render==='function'&&document.getElementById('view')){render();fillLanguageSelectors()}}
+function applyLang(){document.documentElement.lang=UILANG;document.documentElement.dir=['ar','ur','fa'].includes(UILANG)?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder)});document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));fillLanguageSelectors();let nc=document.getElementById('newCategory');if(nc)nc.innerHTML=CATS.map(c=>`<option value="${c}">${t('cat.'+c)}</option>`).join('');try{localStorage.setItem('totonoeru-language',LANGV&&LANGG?LANGG:UILANG)}catch(e){}if(typeof render==='function'&&document.getElementById('view')){render();fillLanguageSelectors()}}
 /* ================= DONNÉES : validation & chargement ================= */
 const HEX=/^#[0-9a-f]{6}$/i,ID_OK=/^[\w-]+$/,DATE_OK=/^\d{4}-\d{2}-\d{2}$/;
 const isNum=x=>typeof x==='number'&&isFinite(x);
@@ -1248,7 +1250,7 @@ document.addEventListener('change',async e=>{
   const el=e.target;
   if(el.matches('[data-langsel]')){kbLangSel=el.value;refreshKeyboards();return}
   if(el.matches('[data-amfam]')){amFam=+el.value||0;refreshKeyboards();return}
-  if(el.id==='uiLang'||el.id==='welcomeLang'){if(UILANGS.includes(el.value)){UILANG=el.value;applyLang()}return}
+  if(el.id==='uiLang'||el.id==='welcomeLang'){if(UILANGS.includes(el.value)){UILANG=el.value;LANGV='';applyLang()}return}
   if(el.dataset.fileTarget!==undefined){if(el.value==='__new'){el.value='';modalOpen(null,{from:'inbox',nid:el.dataset.fileTarget})}else if(el.value)sendNote(el.dataset.fileTarget,el.value);return}
   if(el.dataset.noteMove!==undefined){if(el.value==='__new'){el.value='';modalOpen(null,{from:el.dataset.noteMove,nid:el.dataset.note})}else if(el.value)moveNote(el.dataset.noteMove,el.dataset.note,el.value);return}
   if(el.dataset.movecard!==undefined){moveFolder(el.dataset.movecard,el.value);return}
