@@ -317,5 +317,13 @@ window.T={"fr":{"_name":"Français","_dir":"ltr","back":"← Retour à la vitrin
 })();
 </script>
 <script data-goatcounter="https://eja-vitrine.goatcounter.com/count" async src="compteur.js"></script>
+<script>
+/* arriver au bon endroit : se recaler quand les polices et les images sont là, sauf si la personne a déjà bougé */
+(function(){var h=decodeURIComponent(location.hash.slice(1)),b=0;if(!h)return;
+['wheel','touchstart','keydown','mousedown'].forEach(function(e){addEventListener(e,function(){b=1},{passive:true,once:true})});
+function r(){var e=!b&&document.getElementById(h);if(e)e.scrollIntoView({behavior:'instant',block:'start'})}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(r,60)});
+addEventListener('load',function(){r();setTimeout(r,500)})})();
+</script>
 </body>
 </html>
