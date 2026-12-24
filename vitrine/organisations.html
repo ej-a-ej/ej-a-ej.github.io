@@ -279,8 +279,10 @@ footer .mt{display:block;margin-top:.4rem}
 .vignettes a:hover b{text-decoration:underline}
 .vignettes a:hover svg{box-shadow:0 0 0 3px var(--indigo)}
 .vignettes b{font-weight:600}
+.vignettes.quatre{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem .75rem}
 @media (min-width:40rem){
   .vignettes{gap:1.25rem}
+  .vignettes.quatre{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
   .avec{display:grid;grid-template-columns:minmax(0,1fr) 12rem;column-gap:2rem;align-items:start}
   .avec>*{grid-column:1}
   .avec .ecran{grid-column:2;grid-row:1/span 6;width:auto;margin:0}
