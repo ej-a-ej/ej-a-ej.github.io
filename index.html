@@ -1481,7 +1481,9 @@ $('#importFile').onchange=async e=>{
    Clés d'AMUDDU : localStorage « mt-card-v2 » (dossiers), IndexedDB « mt-photos », tiroir « p » (photos).
    Sur iPhone, une appli installée ne voit pas les données de l'autre : on passe par le fichier de sauvegarde. */
 let amSrc=null;   // {folders, photos} ; photos=null : elles sont dans le téléphone
-const amList=x=>(x&&Array.isArray(x.folders)?x.folders:[]).filter(f=>f&&typeof f==='object'&&f.id!=null&&str(f.id)!=='');
+/* la première AMUDDU crée 4 dossiers vides dès l'ouverture : un dossier sans rien dedans ne compte pas */
+const amFull=f=>!!(str(f.name).trim()||str(f.custom).trim()||str(f.notes).trim()||str(f.lat).trim()||(Array.isArray(f.photos)&&f.photos.length)||(Array.isArray(f.numbers)&&f.numbers.some(n=>n&&str(n.num).trim())));
+const amList=x=>(x&&Array.isArray(x.folders)?x.folders:[]).filter(f=>f&&typeof f==='object'&&f.id!=null&&str(f.id)!==''&&amFull(f));
 const amRead=()=>{try{return amList(JSON.parse(localStorage.getItem('mt-card-v2')||'null'))}catch(e){return []}};
 const amHas=id=>data.folders.some(f=>f.amuddu===str(id));
 const amName=f=>(str(f.name).trim()||str(f.custom).trim()||(f.type==='hotel'||f.type==='addr'?t('cat.Lieu'):'AMUDDU')).slice(0,90);
