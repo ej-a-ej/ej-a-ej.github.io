@@ -239,6 +239,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .mmfedit .mmchk{width:42px;height:42px;border-radius:50%;border:2px solid var(--accent);color:#fff}
 .mmfedit .mmchk[aria-pressed=true]{background:var(--accent)}
 .mmfhint{padding:10px 12px calc(10px + env(safe-area-inset-bottom));font-size:13px;color:var(--muted);border-top:1px solid var(--line);background:var(--panel);text-align:center}
+.mmrec{padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel);text-align:center;font-size:16px}
+.mmrec p{margin:0 0 8px}.mmrec b{font-size:18px;overflow-wrap:anywhere}
+.mmrec div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mmrec button{flex:1 1 130px;max-width:280px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;font-weight:700;padding:8px 12px}
+.mmrec button.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.mmrec button[aria-pressed=true]{outline:3px solid var(--ink)}
 @media(max-width:560px){.mmft{display:none}.mmfbar button{width:38px;height:38px}}
 /* ===== Réglages ===== */
 .setgrid{display:flex;flex-direction:column;gap:10px;margin-top:6px}
@@ -665,7 +671,7 @@ function cfMaj(){return cfFile=cfFile.then(async()=>{let change=false;
 async function cfFermer(f){const o=cfOuverts.get(f.id);if(!o)return;
   do await cfMaj();while(cfOuvert(f)&&cfTexte(f)!==o.vu);
   if(!cfOuvert(f))return;
-  cfLacher(f);Object.assign(f,cfVide(f));cfEcrire()}
+  if(typeof mmF!=='undefined'&&mmF.open&&mmCur()===f)mmFullClose();cfLacher(f);Object.assign(f,cfVide(f));cfEcrire()}
 /* met un code : on vérifie que l'on sait relire AVANT d'enlever le texte en clair */
 async function cfMettre(f,code){
   const sel=crypto.getRandomValues(new Uint8Array(16)),cle=await cfCle(code,sel,CF_TOURS),t=cfTexte(f),x=await cfCoder(cle,t);
@@ -1155,7 +1161,7 @@ function mmLayout(f){
   const P=24;return{N,E,mode,dir,box:{x:x0-P,y:y0-P,w:x1-x0+2*P,h:y1-y0+2*P}}}
 
 /* --- dessin SVG (mêmes couleurs à l'écran et à l'export) --- */
-function mmDraw(L,C,sel){
+function mmDraw(L,C,sel,rec){
   const hex=rgbHex,ink=hex(C.ink),panel=C.panel;let s='';
   L.E.forEach(e=>{if(e.colbg)s+=`<rect x="${e.x.toFixed(1)}" y="${e.y.toFixed(1)}" width="${e.w}" height="${e.h.toFixed(1)}" rx="14" fill="${hex(mixRgb(panel,hexRgb(e.col),.08))}" stroke="${hex(mixRgb(panel,hexRgb(e.col),.35))}"/>`});
   L.E.forEach(e=>{if(e.colbg)return;const a=e.a,b=e.b;
@@ -1165,8 +1171,10 @@ function mmDraw(L,C,sel){
     let fill,stroke,txt;
     if(n.depth===0){fill=hex(C.accent);stroke=fill;txt=inkOn(fill)}
     else{const bc=hexRgb(mmBr(n.b));fill=hex(mixRgb(panel,bc,n.depth===1?.24:.1));stroke=mmBr(n.b);txt=ink}
+    const cache=!!rec&&mmRecCache(n.id),revoir=!!rec&&rec.su.get(n.id)===false;if(cache){fill=hex(panel);txt=mmBr(n.b)}
     const isSel=sel===n.id,x=n.x-n.w/2,y=n.y-n.h/2,lh=n.fs*1.3;
-    s+=`<g class="mmn" data-mm="${n.id}"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${n.w.toFixed(1)}" height="${n.h.toFixed(1)}" rx="${n.depth===0?16:n.item?8:11}" fill="${fill}" stroke="${isSel?ink:stroke}" stroke-width="${isSel?3:n.depth===1?1.6:1.1}"/>`;
+    s+=`<g class="mmn" data-mm="${n.id}"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${n.w.toFixed(1)}" height="${n.h.toFixed(1)}" rx="${n.depth===0?16:n.item?8:11}" fill="${fill}" stroke="${isSel?ink:stroke}" stroke-width="${isSel?3:n.depth===1?1.6:1.1}"${cache||revoir?' stroke-dasharray="5 4"':''}/>`;
+    if(cache){s+=`<text x="${n.x.toFixed(1)}" y="${(n.y+7).toFixed(1)}" text-anchor="middle" font-family='${MM_FONT}' font-size="20" font-weight="800" fill="${txt}">?</text></g>`;return}
     const anchor=n.item?(L.dir<0?'end':'start'):'middle',tx=n.item?(L.dir<0?n.x+n.w/2-10:x+10):n.x;
     s+=`<text x="${tx.toFixed(1)}" text-anchor="${anchor}" font-family='${MM_FONT}' font-size="${n.fs}" font-weight="${n.bold?700:400}" fill="${txt}"${n.done?' fill-opacity=".5"':''}${n.link?' text-decoration="underline"':''}${n.done?' text-decoration="line-through"':''}>`+
       n.lines.map((l,i)=>`<tspan x="${tx.toFixed(1)}" y="${(y+(n.depth===0?10:7)+n.fs*.98+i*lh).toFixed(1)}">${esc(l)}</tspan>`).join('')+`</text></g>`});
@@ -1185,9 +1193,34 @@ function mindHTML(f){
   let rows='';
   mmWalk(m.k,(n,d,b)=>{rows+=`<div class="mmrow${n.d?' done':''}" style="--d:${d-1};--bc:${mmBr(b)}"><button type="button" class="mmchk" data-mmdone="${n.id}" aria-pressed="${n.d}" aria-label="${esc(t('mind.done'))}" title="${esc(t('mind.done'))}">${n.d?'✓':''}</button><input data-mmt="${n.id}" value="${esc(n.t)}" placeholder="${esc(t('mind.branch'))}" enterkeyhint="next" maxlength="300"><button type="button" class="mmib" data-mmadd="${n.id}" aria-label="${esc(t('mind.addChild'))}" title="${esc(t('mind.addChild'))}">＋</button><button type="button" class="mmib" data-mmmenu="${n.id}" aria-label="${esc(t('mind.more'))}" title="${esc(t('mind.more'))}">⋯</button></div>`});
   const svg=mmSVG(f);
-  return `<div class="mindmap"><div class="mmhead"><input data-mmc value="${esc(m.c)}" placeholder="${esc(t('mind.centerPh'))}" maxlength="200"><span class="muted mmprog">${mmProgress(m)}</span></div><div class="mmlist">${rows}</div><div class="toolbar"><button type="button" class="btn" data-mmadd="">${t('mind.add')}</button>${mmTplSelect()}</div><p class="muted mmtip">${esc(t('mind.hint'))}</p></div><div class="mmview" data-mmfull title="${esc(labelOf('mind.full'))}">${svg||`<p class="muted">${esc(t('mind.empty'))}</p>`}</div><div class="toolbar"><button type="button" class="btn" data-mmfull>${t('mind.full')}</button><button type="button" class="btn" data-mmpng>${t('mind.png')}</button><button type="button" class="btn" data-mmmdexp>${t('mind.md')}</button>${navigator.share?`<button type="button" class="btn" data-mmshare>${t('share.map')}</button>`:''}</div>`}
+  return `<div class="mindmap"><div class="mmhead"><input data-mmc value="${esc(m.c)}" placeholder="${esc(t('mind.centerPh'))}" maxlength="200"><span class="muted mmprog">${mmProgress(m)}</span></div><div class="mmlist">${rows}</div><div class="toolbar"><button type="button" class="btn" data-mmadd="">${t('mind.add')}</button>${mmTplSelect()}</div><p class="muted mmtip">${esc(t('mind.hint'))}</p></div><div class="mmview" data-mmfull title="${esc(labelOf('mind.full'))}">${svg||`<p class="muted">${esc(t('mind.empty'))}</p>`}</div><div class="toolbar"><button type="button" class="btn" data-mmfull>${t('mind.full')}</button>${mmRecPossible(f)?`<button type="button" class="btn" data-mmrecopen>${mmRecT('🙈 Cache et récite','🙈 Hide and recall')}</button>`:''}<button type="button" class="btn" data-mmpng>${t('mind.png')}</button><button type="button" class="btn" data-mmmdexp>${t('mind.md')}</button>${navigator.share?`<button type="button" class="btn" data-mmshare>${t('share.map')}</button>`:''}</div>`}
 /* compatibilité avec l'ancien code */
 function mindSVG(f){return mmSVG(f)}
+
+/* --- « Cache et récite » : l'enfant dit d'abord, regarde ensuite. Rien n'est enregistré : ni note, ni score. --- */
+let mmRec=null; /* {ids: cases à trouver, vus, su: Map id→true/false, tout: grandes branches cachées aussi} */
+const mmRecT=(fr,en)=>UILANG==='fr'?fr:en;
+const mmRecCache=id=>!!mmRec&&mmRec.ids.includes(id)&&!mmRec.vus.has(id);
+function mmRecListe(f,tout){const a=[];mmWalk(mmOf(f).k,(n,d)=>{if(mmPlain(n.t).trim()&&(tout||d>1))a.push(n.id)});return a}
+const mmRecPossible=f=>mmRecListe(f,true).length>0;
+function mmRecDebut(f,tout,ids){const petites=mmRecListe(f,false);if(!petites.length)tout=true;
+  mmRec={tout,choix:petites.length>0,ids:ids||(tout?mmRecListe(f,true):petites),vus:new Set(),su:new Map()};mmF.sel=null}
+function mmRecVoir(id){if(!mmRec)return;if(!mmRec.ids.includes(id)){mmF.sel=null}else{mmRec.vus.add(id);mmF.sel=id}mmFullDraw()}
+function mmRecBarre(f){
+  const b=mmFull.querySelector('.mmrec');if(!b)return;const {ids,vus,su}=mmRec,n=mmF.sel&&vus.has(mmF.sel)?mmSelNode(f):null,reste=ids.filter(i=>!vus.has(i)).length,revoir=ids.filter(i=>su.get(i)!==true);
+  const bt=(a,txt,c='',x='')=>`<button type="button" data-mmrec="${a}" class="${c}"${x}>${esc(txt)}</button>`;
+  let h='';
+  if(n&&!n.center&&!su.has(n.id))h=`<p><b>${esc(mmPlain(n.t))}</b></p><div>${bt('oui',mmRecT('✓ Je savais','✓ I knew it'),'go')}${bt('non',mmRecT('↻ À revoir','↻ Review again'))}</div>`;
+  else if(reste)h=`<p>${esc(vus.size?mmRecT('Encore ','')+reste+mmRecT(reste>1?' cases cachées.':' case cachée.',reste>1?' boxes still hidden.':' box still hidden.'):mmRecT('Dis à voix haute ce qui est caché, puis touche la case pour vérifier.','Say out loud what is hidden, then tap the box to check.'))}</p><div>${bt('suite',mmRecT('👁 Montrer une case','👁 Show a box'))}</div>`;
+  else if(revoir.length)h=`<p>${esc(mmRecT(revoir.length>1?`Il reste ${revoir.length} cases à revoir. C’est normal, c’est comme ça qu’on apprend.`:'Il reste une case à revoir. C’est normal, c’est comme ça qu’on apprend.',revoir.length>1?`${revoir.length} boxes to review. That’s normal: this is how we learn.`:'One box to review. That’s normal: this is how we learn.'))}</p><div>${bt('revoir',mmRecT('↻ Revoir','↻ Review'),'go')}${bt('tout',mmRecT('Tout recommencer','Start over'))}</div>`;
+  else h=`<p>${esc(mmRecT('Tu as tout retrouvé. Reviens demain pour voir ce qui est resté.','You found everything. Come back tomorrow to see what stayed.'))}</p><div>${bt('tout',mmRecT('Tout recommencer','Start over'))}</div>`;
+  b.innerHTML=h}
+function mmRecClic(f,a){if(!mmRec)return;
+  if(a==='oui'||a==='non'){mmRec.su.set(mmF.sel,a==='oui');mmF.sel=null}
+  else if(a==='suite'){const id=mmRec.ids.find(i=>!mmRec.vus.has(i));if(id)return mmRecVoir(id)}
+  else if(a==='revoir')mmRecDebut(f,mmRec.tout,mmRec.ids.filter(i=>mmRec.su.get(i)!==true));
+  else if(a==='tout')mmRecDebut(f,mmRec.tout);
+  mmFullDraw()}
 
 const mmCur=()=>page==='detail'?byId(activeId):null;
 function mmRefresh(f,focusId,caretEnd){
@@ -1248,23 +1281,26 @@ function mmAction(f,a,id){
 /* --- plein écran : zoom, déplacement, édition directe --- */
 const mmF={open:false,k:1,tx:0,ty:0,sel:null,pushed:false};
 const mmFull=document.createElement('div');mmFull.id='mmFull';mmFull.className='mmfull';mmFull.setAttribute('role','dialog');mmFull.setAttribute('aria-modal','true');document.body.append(mmFull);
-function mmFullOpen(){
-  const f=mmCur();if(!f)return;mmMenuClose();mmF.open=true;mmF.sel=null;
+function mmFullOpen(recite){
+  const f=mmCur();if(!f)return;mmRec=null;if(recite)mmRecDebut(f,false);mmMenuClose();mmF.open=true;mmF.sel=null;
   mmFull.innerHTML=`<div class="mmfbar"><b class="mmft"></b><select data-mmfmode aria-label="${esc(t('d.mindmode'))}">${[['radial','mind.radial'],['tree','mind.tree'],['three','mind.three']].map(([v,k])=>`<option value="${v}">${esc(t(k))}</option>`).join('')}</select><span class="mmfsp"></span><button type="button" data-mmz="in" aria-label="${esc(t('lk.zin'))}">+</button><button type="button" data-mmz="out" aria-label="${esc(t('lk.zout'))}">−</button><button type="button" data-mmz="fit" aria-label="${esc(t('lk.fit'))}">⤢</button><button type="button" data-mmpng aria-label="${esc(labelOf('mind.png'))}">⇩</button><button type="button" data-mmclose aria-label="${esc(t('kb.close'))}">✕</button></div><div class="mmfstage"><svg xmlns="http://www.w3.org/2000/svg"><g></g></svg></div><div class="mmfedit" hidden><button type="button" class="mmchk" data-mmfdone aria-label="${esc(t('mind.done'))}"></button><input id="mmfInput" enterkeyhint="next" maxlength="300"><button type="button" data-mmfadd aria-label="${esc(t('mind.addChild'))}">＋</button><button type="button" data-mmfopen aria-label="${esc(labelOf('mind.openLink'))}" hidden>↗</button><button type="button" data-mmfmore aria-label="${esc(t('mind.more'))}">⋯</button></div><div class="mmfhint">${esc(t('mind.tapEdit'))}</div>`;
+  if(mmRec){const q=x=>mmFull.querySelector(x);q('[data-mmpng]').remove();q('.mmfhint').hidden=true;q('.mmfedit').remove();
+    const m=q('[data-mmfmode]');m.removeAttribute('data-mmfmode');m.dataset.mmrecniv='';m.setAttribute('aria-label',mmRecT('Niveau','Level'));m.innerHTML=`<option value="">${mmRecT('Facile','Easy')}</option><option value="1">${mmRecT('Difficile','Hard')}</option>`;m.hidden=!mmRec.choix;
+    q('.mmfhint').insertAdjacentHTML('afterend','<div class="mmrec" aria-live="polite"></div>')}
   mmFull.classList.add('show');document.documentElement.classList.add('mm-noscroll');
   if(f.mindmode==='libre'){f.mindmode='radial';save()}
   try{history.pushState({page,activeId,mm:1},'');mmF.pushed=true}catch(_){mmF.pushed=false}
   mmFullBind();mmFullDraw(true)}
 function mmFullClose(fromPop){
-  if(!mmF.open)return;mmF.open=false;mmFull.classList.remove('show');mmFull.innerHTML='';document.documentElement.classList.remove('mm-noscroll');mmMenuClose();
+  if(!mmF.open)return;mmF.open=false;mmRec=null;mmFull.classList.remove('show');mmFull.innerHTML='';document.documentElement.classList.remove('mm-noscroll');mmMenuClose();
   const f=mmCur();if(f)mmRefresh(f);
   if(!fromPop&&mmF.pushed){mmF.pushed=false;mmF.skipPop=true;history.back()}}
 let mmLastL=null;
 function mmFullDraw(fit){
   const f=mmCur();if(!f||!mmF.open)return;const m=mmOf(f);
-  mmFull.querySelector('.mmft').textContent=m.c.trim()||f.name;mmFull.querySelector('[data-mmfmode]').value=f.mindmode==='libre'?'radial':f.mindmode;
-  const L=mmLayout(f);mmLastL=L;const g=mmFull.querySelector('svg g');g.innerHTML=mmDraw(L,mmColors(),mmF.sel);
-  if(fit)mmFit();else mmView();mmEditBar()}
+  mmFull.querySelector('.mmft').textContent=m.c.trim()||f.name;if(!mmRec)mmFull.querySelector('[data-mmfmode]').value=f.mindmode==='libre'?'radial':f.mindmode;
+  const L=mmLayout(f);mmLastL=L;const g=mmFull.querySelector('svg g');g.innerHTML=mmDraw(L,mmColors(),mmF.sel,mmRec);
+  if(mmRec)mmRecBarre(f);if(fit)mmFit();else mmView();mmEditBar()}
 function mmView(){const g=mmFull.querySelector('svg g');if(g)g.setAttribute('transform',`translate(${mmF.tx.toFixed(1)} ${mmF.ty.toFixed(1)}) scale(${mmF.k.toFixed(3)})`)}
 function mmFit(){const st=mmFull.querySelector('.mmfstage');if(!st||!mmLastL)return;const W=st.clientWidth||360,H=st.clientHeight||500,b=mmLastL.box;
   mmF.k=Math.max(.2,Math.min(1.6,W/b.w,H/b.h));mmF.tx=W/2-(b.x+b.w/2)*mmF.k;mmF.ty=H/2-(b.y+b.h/2)*mmF.k;mmView()}
@@ -1272,7 +1308,7 @@ function mmZoomAt(cx,cy,k){const svg=mmFull.querySelector('svg'),r=svg.getBoundi
   const px=cx-r.left,py=cy-r.top;mmF.tx=px-(px-mmF.tx)*k/mmF.k;mmF.ty=py-(py-mmF.ty)*k/mmF.k;mmF.k=k;mmView()}
 function mmSelNode(f){if(!mmF.sel)return null;if(mmF.sel==='__c')return{center:true};const r=mmFind(mmOf(f),mmF.sel);return r?r.n:null}
 function mmEditBar(){
-  const f=mmCur(),bar=mmFull.querySelector('.mmfedit'),hint=mmFull.querySelector('.mmfhint');if(!f||!bar)return;
+  const f=mmCur(),bar=mmFull.querySelector('.mmfedit'),hint=mmFull.querySelector('.mmfhint');if(!f||!bar||mmRec)return;
   const n=mmSelNode(f);bar.hidden=!n;hint.hidden=!!n;if(!n)return;
   const inp=bar.querySelector('#mmfInput'),chk=bar.querySelector('[data-mmfdone]'),op=bar.querySelector('[data-mmfopen]'),more=bar.querySelector('[data-mmfmore]');
   if(n.center){if(document.activeElement!==inp)inp.value=mmOf(f).c;inp.placeholder=f.name;chk.hidden=true;op.hidden=true;more.hidden=true}
@@ -1288,10 +1324,11 @@ function mmFullBind(){
     if(down.moved){mmF.tx=down.tx+dx;mmF.ty=down.ty+dy;mmView()}});
   const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
     if(pinch){if(ptrs.size<2)pinch=null;return}
-    if(down&&!down.moved){mmF.sel=down.id;mmFullDraw();if(down.id){const i=mmFull.querySelector('#mmfInput');if(i&&matchMedia('(hover:hover)').matches)i.focus()}}down=null};
+    if(down&&!down.moved&&mmRec){if(down.id)mmRecVoir(down.id)}
+    else if(down&&!down.moved){mmF.sel=down.id;mmFullDraw();if(down.id){const i=mmFull.querySelector('#mmfInput');if(i&&matchMedia('(hover:hover)').matches)i.focus()}}down=null};
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   svg.addEventListener('wheel',e=>{e.preventDefault();mmZoomAt(e.clientX,e.clientY,mmF.k*(e.deltaY<0?1.15:1/1.15))},{passive:false});
-  svg.addEventListener('dblclick',e=>{const h=e.target.closest&&e.target.closest('[data-mm]');if(h){mmF.sel=h.dataset.mm;mmFullDraw();const i=mmFull.querySelector('#mmfInput');if(i)i.focus()}})}
+  svg.addEventListener('dblclick',e=>{if(mmRec)return;const h=e.target.closest&&e.target.closest('[data-mm]');if(h){mmF.sel=h.dataset.mm;mmFullDraw();const i=mmFull.querySelector('#mmfInput');if(i)i.focus()}})}
 addEventListener('popstate',()=>{if(mmF.skipPop){mmF.skipPop=false;return}if(mmF.open){mmF.pushed=false;mmFullClose(true)}});
 addEventListener('resize',()=>{if(mmF.open)mmFit()});
 
@@ -1308,6 +1345,8 @@ document.addEventListener('click',e=>{
   if(T.closest('[data-mmpng]')){mmPNG(f);return}
   if(T.closest('[data-mmshare]')){mmPNG(f,true);return}
   if(T.closest('[data-mmmdexp]')){const md='# '+(mmOf(f).c.trim()||f.name)+'\n\n'+mmMd(f);downloadBlob(new Blob([md],{type:'text/markdown'}),mmFileName(f)+'.md');toast(t('toast.mdDone'));return}
+  if(T.closest('[data-mmrecopen]')){mmFullOpen(true);return}
+  if(b=T.closest('[data-mmrec]')){mmRecClic(f,b.dataset.mmrec);return}
   if(T.closest('[data-mmfull]')){mmFullOpen();return}
   if(b=T.closest('[data-mmadd]')){const n=mmAddChild(f,b.dataset.mmadd);save();mmRefresh(f,n.id);return}
   if(b=T.closest('[data-mmdone]')){const r=mmFind(mmOf(f),b.dataset.mmdone);if(r){r.n.d=!r.n.d;save();mmRefresh(f)}return}
@@ -1328,6 +1367,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const el=e.target,f=mmCur();if(!f||!el.dataset)return;
   if(el.dataset.mmtpl!==undefined){const v=el.value;el.value='';if(v)mmTemplate(f,v);return}
+  if(el.dataset.mmrecniv!==undefined){mmRecDebut(f,!!el.value);mmFullDraw();return}
   if(el.dataset.mmfmode!==undefined){if(MINDMODES.includes(el.value)){f.mindmode=el.value;save();mmFullDraw(true)}return}
 });
 document.addEventListener('keydown',e=>{
