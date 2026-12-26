@@ -1698,9 +1698,12 @@ $('#importFile').onchange=async e=>{
    Sur iPhone, une appli installée ne voit pas les données de l'autre : on passe par le fichier de sauvegarde. */
 let amSrc=null;   // {folders, photos} ; photos=null : elles sont dans le téléphone
 /* la première AMUDDU crée 4 dossiers vides dès l'ouverture : un dossier sans rien dedans ne compte pas */
-const amFull=f=>!!(str(f.name).trim()||str(f.custom).trim()||str(f.notes).trim()||str(f.lat).trim()||(Array.isArray(f.photos)&&f.photos.length)||(Array.isArray(f.numbers)&&f.numbers.some(n=>n&&str(n.num).trim())));
+const amFull=f=>!!(f.coffre||str(f.name).trim()||str(f.custom).trim()||str(f.notes).trim()||str(f.lat).trim()||(Array.isArray(f.photos)&&f.photos.length)||(Array.isArray(f.numbers)&&f.numbers.some(n=>n&&str(n.num).trim())));
 const amList=x=>(x&&Array.isArray(x.folders)?x.folders:[]).filter(f=>f&&typeof f==='object'&&f.id!=null&&str(f.id)!==''&&amFull(f));
 const amRead=()=>{try{return amList(JSON.parse(localStorage.getItem('mt-card-v2')||'null'))}catch(e){return []}};
+/* fermé par un code dans AMUDDU : on n'a que sa coquille. Le copier donnerait un dossier vide */
+const AM_CODE={"fr":"fermé par un code : enlève d’abord le code dans AMUDDU","en":"locked with a code: remove the code in AMUDDU first","es":"cerrada con un código: quita antes el código en AMUDDU","pt":"fechada com um código: tira primeiro o código no AMUDDU","it":"chiusa con un codice: togli prima il codice in AMUDDU","de":"mit Code gesperrt: Entferne zuerst den Code in AMUDDU","nl":"vergrendeld met een code: verwijder eerst de code in AMUDDU","pl":"zamknięty kodem: najpierw usuń kod w AMUDDU","uk":"закрито кодом: спочатку прибери код в AMUDDU","ru":"закрыто кодом: сначала убери код в AMUDDU","tr":"kodla kilitli: önce AMUDDU’da kodu kaldır","ar":"مغلق برمز: أزل الرمز في AMUDDU أولًا","fa":"با کد قفل شده: اول کد را در AMUDDU بردار","ur":"کوڈ سے بند ہے: پہلے AMUDDU میں کوڈ ہٹائیں","hi":"कोड से बंद है: पहले AMUDDU में कोड हटाएँ","bn":"কোড দিয়ে বন্ধ: আগে AMUDDU-তে কোড সরাও","id":"dikunci dengan kode: hapus dulu kodenya di AMUDDU","vi":"đang khóa bằng mã: hãy bỏ mã trong AMUDDU trước","zh":"已用密码锁住：请先在 AMUDDU 中取消密码","ja":"コードでロック中：先に AMUDDU でコードを外してください","ko":"코드로 잠김: 먼저 AMUDDU에서 코드를 없애세요","sw":"imefungwa kwa msimbo: ondoa kwanza msimbo kwenye AMUDDU","ha":"an kulle da lamba: fara cire lambar a AMUDDU","yo":"a fi kóòdù tì í: kọ́kọ́ yọ kóòdù náà ní AMUDDU","wo":"dañu ko tëj ak kod: dindil kod bi ci AMUDDU jëkk","am":"በኮድ ተዘግቷል፦ መጀመሪያ ኮዱን በ AMUDDU ውስጥ ያስወግዱ"};
+const amCode=f=>!!(f&&f.coffre);
 const amHas=id=>data.folders.some(f=>f.amuddu===str(id));
 const amName=f=>(str(f.name).trim()||str(f.custom).trim()||(f.type==='hotel'||f.type==='addr'?t('cat.Lieu'):'AMUDDU')).slice(0,90);
 function amFromBackup(x){
@@ -1708,12 +1711,12 @@ function amFromBackup(x){
   try{return {folders:amList(JSON.parse(str(x.data['mt-card-v2'])||'null')),photos:x.photos&&typeof x.photos==='object'?x.photos:{}}}catch(e){return {folders:[],photos:{}}}}
 function amCardHTML(){
   if(data.demoMode||data.amHide)return '';
-  const n=amRead().filter(f=>!amHas(f.id)).length;if(!n)return '';
+  const n=amRead().filter(f=>!amHas(f.id)&&!amCode(f)).length;if(!n)return '';
   return `<div class="panel amcard"><div class="sectionhead"><h2>AMUDDU</h2><span class="muted">${n} ${t('home.folders')}</span><button type="button" class="keytoggle" data-amhide aria-label="${esc(t('kb.close'))}">✕</button></div><div class="toolbar"><button type="button" class="btn primary" data-amopen>${t('am.btn')}</button></div></div>`}
 function amDraw(){
   const fs=amSrc?amSrc.folders:[];
-  $('#amBody').innerHTML=(fs.length?`<p>${t('am.info')}</p>`+fs.map(f=>{const ok=!amHas(f.id),np=Array.isArray(f.photos)?f.photos.length:0,c=HEX.test(str(f.color))?f.color:'#1f6545';
-      const sub=[!ok?t('am.already'):f.locked?'🔒 '+t('am.locked'):str(f.notes).split('\n')[0].slice(0,70),np?'📷 '+np:''].filter(Boolean).join(' · ');
+  $('#amBody').innerHTML=(fs.length?`<p>${t('am.info')}</p>`+fs.map(f=>{const ok=!amHas(f.id)&&!amCode(f),np=Array.isArray(f.photos)?f.photos.length:0,c=HEX.test(str(f.color))?f.color:'#1f6545';
+      const sub=[amHas(f.id)?t('am.already'):amCode(f)?'🔐 '+(AM_CODE[UILANG]||AM_CODE.en):f.locked?'🔒 '+t('am.locked'):str(f.notes).split('\n')[0].slice(0,70),np?'📷 '+np:''].filter(Boolean).join(' · ');
       return `<label class="amrow ${ok?'':'off'}"><input type="checkbox" data-am="${esc(str(f.id))}" ${ok?'':'disabled'}><span class="dot" style="--dc:${c};background:${c};flex:none;margin-top:6px"></span><span><bdi>${esc(amName(f))}</bdi>${sub?`<small><bdi>${esc(sub)}</bdi></small>`:''}</span></label>`}).join('')+`<p class="muted">${t('priv.p4')}</p><div class="toolbar"><button type="button" class="btn" id="cancelAm">${t('m.cancel')}</button><button type="button" class="btn primary" id="goAm" disabled>${t('am.go')}</button></div>`
     :`<p>${t('am.none')}</p>`)+`<div class="toolbar" style="margin-top:14px"><label class="btn">${t('am.file')}<input type="file" id="amFile" accept="application/json,.json" hidden></label></div>`;
 }
@@ -1732,7 +1735,7 @@ const amBlob=x=>{if(x instanceof Blob)return x;const m=/^data:(image\/[\w.+-]+);
 const amNew=(name,category,color,parent,mark)=>({id:uid(),name,category,color:HEX.test(str(color))?color:PAL[data.folders.length%PAL.length],created:new Date().toISOString(),start:'',end:'',parent,archived:false,collapsed:false,where:'',when:'',how:'',why:'',notes:'',theme:'',address:'',lat:null,lon:null,photos:[],links:[],mindmode:data.defMind||'libre',mind:{c:'',k:[]},questions:'',rightnotes:'',synthesis:'',nodes:['','',''],inboxItems:[],amuddu:mark});
 async function amTake(ids){
   const src=amSrc;if(!src)return;
-  const pick=src.folders.filter((f,i,a)=>ids.includes(str(f.id))&&!amHas(f.id)&&a.findIndex(x=>str(x.id)===str(f.id))===i);if(!pick.length)return;
+  const pick=src.folders.filter((f,i,a)=>ids.includes(str(f.id))&&!amHas(f.id)&&!amCode(f)&&a.findIndex(x=>str(x.id)===str(f.id))===i);if(!pick.length)return;
   const ph=src.photos||await amPhotos(pick.flatMap(f=>(Array.isArray(f.photos)?f.photos:[]).map(p=>p&&str(p.id)).filter(Boolean)));
   let root=data.folders.find(f=>f.amuddu==='__amuddu'&&!f.archived);
   if(!root){root=amNew('AMUDDU','Ressource','#1f6545',null,'__amuddu');data.folders.push(root)}
