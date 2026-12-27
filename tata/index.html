@@ -257,7 +257,7 @@ const etatP=y=>[ETATS[y.etat]+(y.etat===3&&y.raison?' : '+y.raison.replace(/\.$/
 /* l'avis des participants : une demande et une reponse tiennent chacune dans un lien.
    Tout est apres le # de l'adresse : le navigateur ne l'envoie pas au site. */
 const AVIS=['Pas trop','Pourquoi pas','J\'aime'];
-let R=null;
+let R=null,J=null;
 const b64=u=>{let t='';for(const x of u)t+=String.fromCharCode(x);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const deb64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 async function emballer(o){const u=new TextEncoder().encode(JSON.stringify(o));try{return 'z'+b64(new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()))}catch(x){return 'j'+b64(u)}}
@@ -266,16 +266,20 @@ async function deballer(t){if(t.length>6e4)throw 0;let u=deb64(t.slice(1));
   return JSON.parse(new TextDecoder().decode(u))}
 const adresse=(k,t)=>location.origin+location.pathname+'#'+k+'='+t;
 const txt=(x,l)=>typeof x==='string'?x.slice(0,l):'';
-const demande=()=>({q:D.q,sid:D.sid,did:D.id,de:S.moi.trim(),dt:D.date,i:D.pistes.filter(y=>y.avis).map(y=>[y.id,y.t,y.args.filter(a=>a.sens).slice(0,1).map(a=>a.t),y.args.filter(a=>!a.sens).slice(0,1).map(a=>a.t)]),e:D.mAide?libres().map(x=>[x.id,x.quoi]):[]});
+const demande=()=>({q:D.q,sid:D.sid,did:D.id,de:S.moi.trim(),dt:D.date,i:D.pistes.filter(y=>y.avis).map(y=>[y.id,y.t,y.args.filter(a=>a.sens).slice(0,1).map(a=>a.t),y.args.filter(a=>!a.sens).slice(0,1).map(a=>a.t)]),e:D.mAide?libres().map(x=>[x.id,x.quoi]):[],...(D.orig?{or:[D.orig.did,D.q!==D.orig.q?1:0]}:{})});
 const libres=()=>ordre(D.etapes).filter(x=>!x.fait&&!x.qui).slice(0,6);
-let lien='';
-async function faireLien(){const d=D;lien='';const t=adresse('avis',await emballer(demande()));if(D!==d||page!=='avis')return;lien=t;const z=document.getElementById('qrl');if(z)z.innerHTML=qrLien()}
+let lien='',nmsg='';
+async function faireLien(){const d=D;lien='';const t=adresse('avis',await emballer(demande()));if(D!==d||page!=='avis'&&page!=='lance')return;lien=t;const z=document.getElementById('qrl');if(z)z.innerHTML=qrLien()}
 const qrLien=()=>{if(!lien)return '';if(lien.length>1500)return '<p class="petit">C\'est trop long pour un QR. Envoie le lien, il marche.</p>';const q=qrcode(0,'L');q.addData(lien,'Byte');q.make();return '<div class="qr">'+q.createSvgTag({cellSize:4,margin:16,scalable:true,alt:'QR code de la demande'})+'</div><p class="petit">Ou fais-leur scanner ça.</p>'};
 async function envoyer(t,ok){try{if(navigator.share){await navigator.share({text:t});msg=ok}else{await navigator.clipboard.writeText(t);msg='C\'est copié. Colle-le dans un message.'}return true}catch(x){if(x&&x.name==='AbortError')return false;try{await navigator.clipboard.writeText(t);msg='C\'est copié. Colle-le dans un message.';return true}catch(y){msg='Ce téléphone ne veut pas l\'envoyer.';return false}}}
 /* ouvre un lien Tata, touche ou colle */
 async function ouvrirLien(t){
-  const m=/#(avis|rep)=([zj][\w-]+)/.exec(t);if(!m)throw 0;const o=await deballer(m[2]),tab=x=>Array.isArray(x)?x:[];
-  if(m[1]==='avis'){const i=tab(o.i).slice(0,30).filter(Array.isArray).map(x=>({id:txt(x[0],40),t:txt(x[1],300),oui:tab(x[2]).slice(0,3).map(a=>txt(a,300)),non:tab(x[3]).slice(0,3).map(a=>txt(a,300))})).filter(x=>x.id&&x.t),e=tab(o.e).slice(0,10).filter(Array.isArray).map(x=>({id:txt(x[0],40),t:txt(x[1],200)})).filter(x=>x.id&&x.t);
+  const m=/#(avis|rep|ask|sui)=([zj][\w-]+)/.exec(t);if(!m)throw 0;const o=await deballer(m[2]),tab=x=>Array.isArray(x)?x:[];
+  if(m[1]==='ask'){if(!txt(o.q,500))throw 0;J={q:txt(o.q,500),did:txt(o.did,40),de:txt(o.de,40)||'Quelqu\'un',q2:txt(o.q,500),mot:'',mode:''};D=null;F='';pile=[];page='jul';msg='';return voir(1)}
+  if(m[1]==='sui'){const d=S.sujets.find(x=>x.id===o.did&&x.pose);D=null;F='';pile=[];page='bureau';if(!d){msg='Cette réponse est pour une question qui n\'est pas sur ce téléphone.';return voir(1)}
+    d.pose.rep={k:['oui','autre','non'].includes(o.k)?o.k:'oui',q:txt(o.q,500),mot:txt(o.mot,300),le:jour()};msg=`${d.pose.a} t'a répondu.`;garder();return voir(1)}
+  if(m[1]==='avis'){const mien=Array.isArray(o.or)&&S.sujets.find(x=>x.id===o.or[0]&&x.pose);if(mien){mien.pose.rep={k:o.or[1]?'autre':'oui',q:txt(o.q,500),mot:'',le:jour()};garder()}
+    const i=tab(o.i).slice(0,30).filter(Array.isArray).map(x=>({id:txt(x[0],40),t:txt(x[1],300),oui:tab(x[2]).slice(0,3).map(a=>txt(a,300)),non:tab(x[3]).slice(0,3).map(a=>txt(a,300))})).filter(x=>x.id&&x.t),e=tab(o.e).slice(0,10).filter(Array.isArray).map(x=>({id:txt(x[0],40),t:txt(x[1],200)})).filter(x=>x.id&&x.t);
     if(!txt(o.q,500))throw 0;R={q:txt(o.q,500),sid:txt(o.sid,40),did:txt(o.did,40),de:txt(o.de,40),dt:txt(o.dt,60),i,e,n:0,v:{},aide:[],mot:'',nom:S.moi};D=null;F='';pile=[];page='part';msg='';voir(1);return}
   const d=S.sujets.find(x=>x.id===o.did),de=txt(o.de,40)||'Quelqu\'un';
   D=null;F='';pile=[];page='bureau';
@@ -283,6 +287,9 @@ async function ouvrirLien(t){
   const v={};for(const x of tab(o.v).slice(0,30))if(Array.isArray(x)&&[0,1,2].includes(x[1])&&d.pistes.some(y=>y.id===x[0]))v[x[0]]=x[1];
   const a={rid:txt(o.rid,40)||code(),de,jour:jour(),v,mot:txt(o.mot,500),aide:tab(o.aide).slice(0,10).filter(x=>d.etapes.some(y=>y.id===x))};
   d.avis=[...d.avis.filter(x=>x.rid!==a.rid),a];D=d;pile=[{page:'bureau',F:'',y:0},{page:'dossier',F:'',y:0}];page='reponses';msg=`${de} a répondu.`;garder();voir(1)}
+const etatPose=d=>{const p=d.pose,x=p.rep;return !x?`Posée à ${p.a} le ${p.le}. Pas encore de réponse`:x.k==='non'?`${p.a} : pas maintenant${x.mot?'. « '+x.mot+' »':''}`:x.k==='autre'?`${p.a} la fait tourner comme ça : « ${x.q} »`:`${p.a} la fait tourner`};
+const depuis=t=>{const j=Math.floor((Date.now()-t)/864e5);return j<1?'aujourd\'hui':j<2?'hier':j<31?`il y a ${j} jours`:`il y a ${Math.round(j/30.4)} mois`};
+const nouvelles=()=>{const x=D.dec,l=ordre(D.etapes).filter(z=>!z.fait).slice(0,3);return `« ${D.q} »\nC'est décidé : ${titreDec(D)}.${x.txt?'\n'+x.txt:''}${l.length?'\nEt maintenant : '+l.map(z=>z.quoi).join(', ')+'.':''}\nMerci à tous ceux qui ont répondu !`};
 const reponse=()=>({rid:R.rid,did:R.did,sid:R.sid,de:R.nom.trim(),v:Object.entries(R.v),mot:R.mot.trim(),aide:R.aide});
 const avisDe=(y,k)=>D.avis.filter(a=>a.v[y.id]===k).map(a=>a.de);
 const bilan=y=>[2,1,0].map(k=>[k,avisDe(y,k)]).filter(x=>x[1].length);
@@ -318,21 +325,33 @@ const etiquette=()=>{const [n,p]=choisis();return `<div class="carte etiquette">
   <p>${D.resp?'À qui parler : '+e(D.resp)+'<br>':''}De la part de : ${e(S.moi||'ton prénom')}<br>Le ${jour()}, version ${D.v+1}<br>Dedans : ${[pl(p.length,'idée'),pl(n.length,'note'),D.mE&&D.etapes.length&&pl(D.etapes.length,'étape'),D.dec&&D.dec.montre&&'la décision'].filter(Boolean).join(', ')}</p></div>`};
 const V={
 bureau:()=>`<h1>${S.look==='table'?'Sur ma table':'Mon bureau'}</h1><p role="status" ${msg?'':'hidden'}>${e(msg)}</p>
-  <div class="liste">${[...S.sujets].sort((a,b)=>b.urg-a.urg).map(d=>{const f=d.etapes.filter(x=>x.fait).length;return `<button class="sujet u${d.urg}" data-a="ouvre" data-v="${e(d.id)}"><span class="pastille">${URG[d.urg]}${d.dec?', décidé':''}</span><span class="titre">${beau(d.q)}</span><span class="info">${d.de?'Version '+d.v0+' de '+e(d.de)+'. ':d.resp?e(d.resp)+'. ':''}${[d.dossiers.length&&pl(d.dossiers.length,'dossier'),pl(d.pistes.length,'idée'),d.etapes.length&&(d.etapes.length-f?`${d.etapes.length-f} à faire`:'tout est fait')].filter(Boolean).join(', ')}</span>${chemin(d)}</button>`}).join('')||'<p>Tu as quoi en tête ?</p>'}</div>
+  <div class="liste">${S.sujets.filter(d=>!d.attente).sort((a,b)=>b.urg-a.urg).map(d=>{const f=d.etapes.filter(x=>x.fait).length;return `<button class="sujet u${d.urg}" data-a="ouvre" data-v="${e(d.id)}"><span class="pastille">${URG[d.urg]}${d.dec?', décidé':''}</span><span class="titre">${beau(d.q)}</span><span class="info">${d.de?'Version '+d.v0+' de '+e(d.de)+'. ':d.resp?e(d.resp)+'. ':''}${[d.dossiers.length&&pl(d.dossiers.length,'dossier'),pl(d.pistes.length,'idée'),d.etapes.length&&(d.etapes.length-f?`${d.etapes.length-f} à faire`:'tout est fait')].filter(Boolean).join(', ')}</span>${d.pose?`<span class="info"><strong>${e(etatPose(d))}</strong></span>`:''}${d.avis.length?`<span class="info"><strong>${pl(d.avis.length,'réponse')}</strong></span>`:''}${chemin(d)}</button>`}).join('')||'<p>Tu as quoi en tête ?</p>'}</div>
+  ${(n=>n?btn('va','attente',n>1?n+' questions attendent':'1 question attend'):'')(S.sujets.filter(d=>d.attente).length)}
   ${S.sujets.some(d=>d.sid==='exemple-velos')?'':btn('zele','',"Voir l'exemple d'un sujet très travaillé")}
   <fieldset class="etats"><legend>L'habit de Tata</legend>${LOOKS.map(([k,t])=>`<button data-a="look" data-v="${k}" aria-pressed="${S.look===k}">${t}</button>`).join('')}</fieldset>
   <p class="petit">Essai. Tout reste dans ce téléphone, sauf ce que tu partages.</p>`,
-nouveau:()=>`${tete('Nouveau sujet')}<div class="carte">${champ('C\'est quoi, la question ?','nq','',3,140)}${btn('neuf','','C\'est parti','fort')}</div>`,
+nouveau:()=>`${tete('Nouveau sujet')}<div class="carte">${champ('C\'est quoi, la question ?','nq','',3,140)}<div class="deux">${btn('neuf','','J\'y travaille','fort')}${btn('poserN','','Je la pose à quelqu\'un')}</div></div>`,
+poser:()=>`${tete('Poser la question')}<div class="carte"><h2>${beau(D.q)}</h2>${champ('À qui ?','pa',D.pose?D.pose.a:D.resp,0,40)}${champ('Ton prénom, ou un surnom','moi',S.moi,0,40)}${btn('poser','','Envoyer','fort')}</div><p role="status">${e(msg)}</p>`,
+/* chez la responsable : une question, trois reponses, rien d'autre */
+jul:()=>`<p>${e(J.de)} a une question</p><h1>${beau(J.q)}</h1>${S.moi&&!J.nom?'':`<div class="carte">${champ('Et toi, c\'est ?','moi',S.moi,0,40)}</div>`}
+  ${J.mode==='autre'?`<div class="carte">${champ('Tu la dirais comment ?','jq',J.q2,3,300)}${btn('jtourne','','Je fais tourner','fort')}</div>`:J.mode==='non'?`<div class="carte">${champ('Un petit mot ? (si tu veux)','jmot',J.mot,2,300)}${btn('jnon','','Répondre à '+e(J.de),'fort')}</div>`
+  :`<div class="choixp">${btn('jtourne','','Je fais tourner','fort gros')}${btn('jmode','autre','Je la dis autrement','gros')}${btn('jmode','non','Pas maintenant','gros')}</div><p class="petit">Si tu la fais tourner, le groupe réfléchit et les réponses te reviennent.</p>`}<p role="status">${e(msg)}</p>`,
+lance:()=>`${tete('Au groupe de jouer')}<div class="carte"><h2>${beau(D.q)}</h2>${btn('demander','','Envoyer au groupe','fort gros')}</div><div id="qrl" class="carte">${qrLien()}</div>
+  ${D.orig?`<p class="petit">Si ${e(D.orig.de)} est dans le groupe, pas besoin de prévenir : ça se saura tout seul.</p>${btn('jprev','','Prévenir '+e(D.orig.de)+' à part')}`:''}${btn('jouvre','','C\'est bon','nu')}<p role="status">${e(msg)}</p>`,
+attente:()=>`${tete('Elles attendent encore','À ressortir quand on se voit.')}<div class="liste">${S.sujets.filter(d=>d.attente).sort((a,b)=>a.attente.t-b.attente.t).map(d=>`<div class="carte"><h2>${beau(d.q)}</h2><p class="petit">Mise de côté ${depuis(d.attente.t)}</p>${btn('ressort',d.id,'On s\'y met')}</div>`).join('')||'<p>Plus rien n\'attend.</p>'}</div>`,
+nouv:()=>`${tete('Donner des nouvelles','Ils ont répondu, ils aimeront savoir.')}<div class="carte">${champ('Ton message','nmsg',nmsg,7,1500)}${btn('envnouv','','Envoyer','fort')}</div><p role="status">${e(msg)}</p>`,
 partager:()=>`${tete('Tu veux quoi ?')}<div class="choixp">
   <button class="voie" data-a="avis" data-v=""><span class="titre">Leur avis, vite fait</span><span>Un lien par message. Ils répondent en quelques touches, sans rien installer.</span></button>
-  <button class="voie" data-a="va" data-v="montrer"><span class="titre">Travailler à plusieurs</span><span>Ils reçoivent ton dossier et le continuent chez eux.</span></button></div>
+  <button class="voie" data-a="va" data-v="montrer"><span class="titre">Travailler à plusieurs</span><span>Ils reçoivent ton dossier et le continuent chez eux.</span></button>
+  <button class="voie" data-a="va" data-v="poser"><span class="titre">Poser la question à quelqu'un</span><span>Un responsable, un ami : il te répond et la fait tourner s'il veut.</span></button></div>
   ${D.avis.length?btn('va','reponses','Voir les réponses ('+D.avis.length+')'):''}`,
 avis:()=>{const l=D.pistes,b=libres();return `${tete('Leur avis, vite fait','Peu d\'idées, plus de réponses.')}
-  ${l.length?`<div class="carte">${l.map(y=>`<label class="case"><input type="checkbox" data-avis="${e(y.id)}" ${y.avis?'checked':''}><span>${e(y.t)}</span></label>`).join('')}</div>
+  ${l.length?`<div class="carte">${l.map(y=>`<label class="case"><input type="checkbox" data-avis="${e(y.id)}" ${y.avis?'checked':''}><span>${e(y.t)}</span></label>`).join('')}</div>`:'<p>Pas encore d\'idée ? Envoie juste la question.</p>'}
   ${b.length?`<div class="carte"><label class="case"><input type="checkbox" data-avis="aide" ${D.mAide?'checked':''}><span>Demander aussi un coup de main<br><span class="petit">${e(b.map(x=>x.quoi).join(', '))}</span></span></label></div>`:''}
   <div class="carte">${champ('Ton prénom','moi',S.moi,0,40)}</div>${btn('demander','','Envoyer le lien','fort')}<div id="qrl" class="carte">${qrLien()}</div>
-  <p class="petit">Celui qui a le lien peut lire ce que tu as coché.</p>`:'<p>Note d\'abord une idée ou deux.</p>'}<p role="status">${e(msg)}</p>`},
+  <p class="petit">Celui qui a le lien peut lire ce que tu as coché.</p><p role="status">${e(msg)}</p>`},
 reponses:()=>{const l=D.pistes.filter(y=>bilan(y).length).sort((a,b)=>avisDe(b,2).length-avisDe(a,2).length),m=D.avis.filter(a=>a.mot),h=D.avis.flatMap(a=>a.aide.map(i=>[a,D.etapes.find(x=>x.id===i)])).filter(x=>x[1]);return `${tete('Ils ont répondu',e(D.avis.map(a=>a.de).join(', ')))}<p role="status" ${msg?'':'hidden'}>${e(msg)}</p>
+  ${l.length&&avisDe(l[0],2).length?`<div class="carte suite"><p class="petit">Ce qui ressort</p><h2>${beau(l[0].t)}</h2><p>${avisDe(l[0],2).length} « J'aime » sur ${pl(D.avis.length,'réponse')}${m.length?`. ${pl(m.length,'idée')} en plus`:''}${h.length?`. ${pl(new Set(h.map(x=>x[0].rid)).size,'personne')} pour aider`:''}.</p></div>`:''}
   ${l.map(y=>`<div class="carte"><h2>${beau(y.t)}</h2>${bilan(y).map(([k,n])=>`<p><strong>${AVIS[k]}</strong> : ${e(n.join(', '))}</p>`).join('')}${btn('idee',y.id,'Ouvrir')}</div>`).join('')}
   ${m.length?`<h2>Ils ajoutent</h2>${m.map(a=>`<div class="carte"><p>${e(a.mot)}</p><p class="petit">${e(a.de)}</p>${a.pris?'':btn('motidee',a.rid,'En faire une idée')}</div>`).join('')}`:''}
   ${h.length?`<h2>Ils veulent aider</h2><div class="carte">${h.map(([a,x])=>`<div class="ligne"><div><strong>${e(a.de)}</strong><br>${e(x.quoi)}</div>${x.qui?`<span class="petit">${e(x.qui)}</span>`:btn('confie',a.rid+':'+x.id,'Avec plaisir')}</div>`).join('')}</div>`:''}
@@ -341,13 +360,14 @@ recevoir:()=>`${tete('Recevoir')}<div class="carte"><label class="bouton">Ouvrir
 /* le participant : une chose par ecran, tout peut se passer */
 part:()=>{const n=R.i.length,k=R.n,fin=1+n+1+(R.e.length?1:0),qui=R.de||'Quelqu\'un',b=k?`<header>${btn('retour','','Retour','nu')}<div class="pages" aria-hidden="true">${Array.from({length:fin},(_,i)=>`<i class="${i<k?'ok':''}"></i>`).join('')}</div></header>`:'';
   if(R.fini)return `<h1>Merci !</h1><p>${e(msg)}</p><p>Tu peux fermer la page.</p>${btn('pcreuse','','Finalement, ce sujet me plaît : je le garde')}`;
-  if(!k)return `<p>${e(qui)} aimerait ton avis</p><h1>${beau(R.q)}</h1>${R.dt?`<p class="petit">On se voit : ${e(R.dt)}</p>`:''}<div class="choixp">${n?btn('psuite','','Je regarde','fort gros'):''}${btn('ppoli','','Pas d\'avis, mais bonne chance !','gros')}</div><p class="petit">${n?pl(n,'idée')+', une par une. ':''}Tu peux tout passer.</p>`;
+  if(!k)return `<p>${e(qui)} ${n?'aimerait ton avis':'cherche des idées'}</p><h1>${beau(R.q)}</h1>${R.dt?`<p class="petit">On se voit : ${e(R.dt)}</p>`:''}<div class="choixp">${btn('psuite','',n?'Je regarde':'J\'ai une idée','fort gros')}${btn('pcreuse','','J\'y travaille à fond','gros')}${btn('ppoli','','Pas d\'avis, mais bonne chance !','gros')}</div><p class="petit">${n?pl(n,'idée')+', une par une. ':''}Tu peux tout passer.</p>`;
   if(k<=n){const x=R.i[k-1];return `${b}<p class="petit">${beau(R.q)}</p><h1 class="grande">${beau(x.t)}</h1><div class="choixp">${[2,1,0].map(i=>`<button class="gros" data-a="pvote" data-v="${i}" aria-pressed="${R.v[x.id]===i}">${AVIS[i]}</button>`).join('')}</div>${x.oui.length+x.non.length?pli('p'+k,'Pourquoi cette idée ?',x.oui.map(t=>rangA({sens:1,t})).join('')+x.non.map(t=>rangA({sens:0,t})).join('')):''}${btn('psuite','','Passer','nu')}`}
-  if(k===n+1)return `${b}<h1>Un mot, une idée à toi ?</h1><div class="carte">${champ('Si tu veux','pmot',R.mot,3,500)}</div>${btn('psuite','',R.mot?'Continuer':'Rien à ajouter','fort gros')}`;
+  if(k===n+1)return `${b}<h1>${n?'Un mot, une idée à toi ?':'Tu ferais comment ?'}</h1><div class="carte">${champ(n?'Si tu veux':'Comme ça te vient','pmot',R.mot,3,500)}</div>${btn('psuite','',R.mot?'Continuer':'Rien à ajouter','fort gros')}`;
   if(R.e.length&&k===n+2)return `${b}<h1>Un coup de main ?</h1><div class="choixp">${R.e.map(x=>`<button class="gros" data-a="paide" data-v="${e(x.id)}" aria-pressed="${R.aide.includes(x.id)}">${e(x.t)}</button>`).join('')}</div>${btn('psuite','',R.aide.length?'Continuer':'Pas cette fois','nu')}`;
   return `${b}<h1>C'est tout !</h1><div class="carte">${champ('Ton prénom, ou un surnom','pnom',R.nom,0,40)}</div>${btn('prenvoie','','Renvoyer à '+e(R.de||'celui qui demande'),'fort gros')}<p class="petit">Ça ouvre tes messages. ${e(qui)} verra ce nom et tes réponses.</p><p role="status">${e(msg)}</p>`},
 dossier:()=>{const id=D.pistes.filter(y=>y.dos===F),n=D.notes.filter(x=>x.dos===F),s=sousD(F);return `${chapeau()}
-  ${!F&&D.dec?`<div class="carte choisie"><p class="petit">C'est décidé, le ${e(D.dec.jour)}${D.dec.par?', par '+e(D.dec.par):''}</p><h2>${beau(titreDec(D))}</h2>${D.dec.txt?`<p>${e(D.dec.txt)}</p>`:''}${btn('va','dec','Revoir')}</div>`:''}
+  ${!F&&D.dec?`<div class="carte choisie"><p class="petit">C'est décidé, le ${e(D.dec.jour)}${D.dec.par?', par '+e(D.dec.par):''}</p><h2>${beau(titreDec(D))}</h2>${D.dec.txt?`<p>${e(D.dec.txt)}</p>`:''}${btn('va','nouv','Donner des nouvelles','fort')}${btn('va','dec','Revoir')}</div>`:''}
+  ${!F&&D.pose?`<div class="carte"><p>${e(etatPose(D))}.</p>${D.pose.rep?'':btn('va','poser','Lui renvoyer')}</div>`:''}
   ${!F&&D.avis.length?btn('va','reponses','Ils ont répondu ('+D.avis.length+')'):''}${suite(etapesDe(F))}
   ${s.length?`<h2>${F?'Dedans':'Mes dossiers'}</h2><div class="sousliste">${s.map(rangD).join('')}</div>`:''}
   ${btn('va','sousd',F?'Un dossier dedans':'Un nouveau dossier')}
@@ -411,9 +431,9 @@ function voir(haut){
   if(haut)scrollTo(0,0);
 }
 function aller(p){pile.push({page,F,P,E,NT,y:scrollY});page=p;msg='';voir(1)}
-function remonter(){if(page==='part'&&R&&R.n>0&&!R.fini){R.n--;msg='';return voir(1)}const x=pile.pop();msg='';if(!x||!D){page='bureau';D=null;F='';pile=[];return voir(1)}
+function remonter(){if(page==='jul'&&J&&J.mode){J.mode='';msg='';return voir(1)}if(page==='part'&&R&&R.n>0&&!R.fini){R.n--;msg='';return voir(1)}const x=pile.pop();msg='';if(!x||!D){page='bureau';D=null;F='';pile=[];return voir(1)}
   ({page,F,P,E,NT}=x);if(page==='bureau'){D=null;F=''}
-  if(D&&(F&&!dosN(F)||page==='idee'&&!D.pistes.includes(P)||page==='etape'&&!D.etapes.includes(E)||page==='note'&&!D.notes.includes(NT)||page==='dec'&&!D.dec))return remonter();
+  if(D&&(page==='poser'||F&&!dosN(F)||page==='idee'&&!D.pistes.includes(P)||page==='etape'&&!D.etapes.includes(E)||page==='note'&&!D.notes.includes(NT)||page==='dec'&&!D.dec))return remonter();
   voir();scrollTo(0,x.y)}
 addEventListener('popstate',()=>{garde=false;if(page!=='bureau'){remonter();garder()}});
 const lire=c=>app.querySelector(`[data-c="${c}"]`).value.trim();
@@ -463,14 +483,27 @@ async function recevoir(t){
   if(s(o.choix)){const y=d.pistes.find(z=>z.id===o.choixId)||d.pistes.find(z=>z.t===o.choix);d.dec={id:y?y.id:'',titre:s(o.choix),txt:s(o.choixTxt,200),jour:s(o.choixJour,60),par:s(o.choixPar,40)||d.de,moi:false,montre:false}}
   S.sujets.push(d);msg=`Reçu de ${d.de}. `+(deja?"Tu avais déjà ce sujet : les deux versions sont côte à côte, rien n'est écrasé.":"C'est ta copie, tu peux la retravailler.")}
 const A={
-  va(v){if(v==='bureau'){page='bureau';D=null;F='';pile=[];msg='';return voir(1)}if(v==='melange')mel=[];aller(v)},
+  va(v){if(v==='bureau'){page='bureau';D=null;F='';pile=[];msg='';return voir(1)}if(v==='melange')mel=[];if(v==='nouv')nmsg=nouvelles();aller(v)},
   retour(){remonter()},
   look(v){S.look=v;voir();app.querySelector(`[data-a=look][data-v="${v}"]`).focus()},
   zele(){S.sujets.push(zele());voir()},
   ouvre(v){pile=[];const d=S.sujets.find(x=>x.id===v);pile.push({page:'bureau',F:'',y:scrollY});D=d;F='';page='dossier';msg='';voir(1)},
+  poserN(){const t=lire('nq');if(t){D=sujet(t);S.sujets.push(D);F='';pile=[{page:'bureau',F:'',y:0},{page:'dossier',F:'',y:0}];page='poser';msg='';voir(1)}},
+  async poser(){const a=lire('pa');S.moi=lire('moi');if(!a)return dire('À qui tu veux la poser ?');if(!S.moi)return dire('Et toi, comment il saura que c\'est toi ? Un surnom suffit.');
+    const l=adresse('ask',await emballer({q:D.q,did:D.id,de:S.moi}));if(await envoyer(`${a}, j'ai une question : ${D.q}\nTu peux répondre ici : ${l}`,'C\'est parti.')){D.pose={a,le:jour(),rep:null};garder();voir()}else voir()},
+  jmode(v){J.mode=v;msg='';voir(1)},
+  jnom(){if(S.moi.trim())return true;dire('Dis-moi juste ton prénom.');app.querySelector('[data-c=moi]').focus();return false},
+  jcree(o){const d=S.sujets.find(x=>x.orig&&x.orig.did===J.did)||sujet(J.q2.trim()||J.q);d.q=J.q2.trim()||J.q;d.resp=S.moi.trim();d.orig={did:J.did,de:J.de,q:J.q};d.attente=o||null;if(!S.sujets.includes(d))S.sujets.push(d);history.replaceState(history.state,'',location.pathname);return d},
+  jtourne(){if(!A.jnom())return;D=A.jcree();J=null;F='';pile=[{page:'bureau',F:'',y:0}];page='lance';msg='';voir(1);faireLien()},
+  async jnon(){if(!A.jnom())return;const de=J.de,l=adresse('sui',await emballer({did:J.did,k:'non',mot:J.mot.trim(),q:J.q,de:S.moi.trim()}));
+    if(await envoyer(`Pour ta question « ${J.q} » : pas maintenant, mais je la garde.${J.mot.trim()?'\n'+J.mot.trim():''}\n${l}`,`${de} aura ta réponse. La question attend ici.`)){A.jcree({t:Date.now()});J=null;page='bureau';D=null;garder()}voir(1)},
+  async jprev(){const x=D.orig,k=D.q!==x.q?'autre':'oui',l=adresse('sui',await emballer({did:x.did,k,q:D.q,mot:'',de:S.moi.trim()}));await envoyer(`Ta question tourne${k==='autre'?' comme ça : « '+D.q+' »':' : « '+D.q+' »'}. Merci !\n${l}`,'C\'est parti.');voir()},
+  jouvre(){pile=[{page:'bureau',F:'',y:0}];page='dossier';msg='';voir(1)},
+  ressort(v){D=S.sujets.find(x=>x.id===v);D.attente=null;F='';pile=[{page:'bureau',F:'',y:0}];page='lance';msg='';voir(1);faireLien()},
+  async envnouv(){await envoyer(lire('nmsg'),'C\'est parti. Merci pour eux !');voir()},
   avis(){if(!D.pistes.some(y=>y.avis))D.pistes.filter(y=>y.etat!==3).slice(0,5).forEach(y=>y.avis=true);aller('avis');faireLien()},
   async demander(){if(!S.moi.trim()){dire('Et ton prénom ? Comme ça, ils sauront que c\'est toi.');return app.querySelector('[data-c=moi]').focus()}
-    if(!D.pistes.some(y=>y.avis))return dire('Coche au moins une idée.');if(!lien)await faireLien();await envoyer(`${D.q}\nTon avis m'intéresse, ça va vite :\n${lien}`,'C\'est parti.');garder();voir()},
+    if(!lien)await faireLien();await envoyer(`${D.q}\n${D.pistes.some(y=>y.avis)?'Ton avis m\'intéresse, ça va vite :':'Tu ferais comment ? Réponds ici, ça va vite :'}\n${lien}`,'C\'est parti.');garder();voir()},
   async coller(){const t=lire('colle');try{if(t.includes(MARQUE)){await recevoir(t);garder();page='bureau';pile=[];return voir(1)}await ouvrirLien(t)}catch(x){dire('Je ne trouve pas de lien Tata dans ce message.')}},
   motidee(v){const a=D.avis.find(x=>x.rid===v);a.pris=true;P=idee(a.mot,{par:a.de});D.pistes.push(P);pile.push({page,F,P,E,NT,y:scrollY});page='idee';plis=new Set();msg='';voir(1)},
   confie(v){const [r,i]=v.split(':');D.etapes.find(x=>x.id===i).qui=D.avis.find(x=>x.rid===r).de;voir()},
@@ -538,8 +571,12 @@ app.addEventListener('input',ev=>{const t=ev.target,c=t.dataset.c,refaire=s=>{vo
   else if(t.dataset.avis){const m=t.dataset.avis;if(m==='aide')D.mAide=t.checked;else trouve(m).avis=t.checked;faireLien()}
   else if(t.dataset.mel){mel=t.checked?[...mel,t.dataset.mel]:mel.filter(x=>x!==t.dataset.mel);app.querySelector('[data-a=mel]').disabled=mel.length!==2}
   else if(t.dataset.leg){P.photos.find(x=>x.id===t.dataset.leg).leg=t.value;touche()}
-  else if(c==='moi'){S.moi=t.value;const z=document.getElementById('etiq');if(z)z.innerHTML=etiquette();else if(page==='avis')faireLien()}
+  else if(c==='moi'){S.moi=t.value;if(J)J.nom=true;const z=document.getElementById('etiq');if(z)z.innerHTML=etiquette();else if(page==='avis'||page==='lance')faireLien()}
   else if(c==='colle')return;
+  else if(c==='nmsg'){nmsg=t.value;return}
+  else if(c==='pa')return;
+  else if(c==='jq')J.q2=t.value;
+  else if(c==='jmot')J.mot=t.value
   else if(c==='pmot'){const o=!!R.mot;R.mot=t.value;if(o!==!!R.mot)app.querySelector('[data-a=psuite]').textContent=R.mot?'Continuer':'Rien à ajouter'}
   else if(c==='pnom')R.nom=t.value
   else if(c==='nv')brou=t.value;
@@ -553,7 +590,7 @@ app.addEventListener('input',ev=>{const t=ev.target,c=t.dataset.c,refaire=s=>{vo
   else if(page==='idee'||page==='ranger'){P[c]=t.value;touche()}
   garder()});
 garder();voir();
-const arrive=()=>{if(/^#(avis|rep)=/.test(location.hash)){const h=location.hash;if(h[1]==='r')history.replaceState(history.state,'',location.pathname);ouvrirLien(h).catch(()=>{page='bureau';D=null;msg='Ce lien est abîmé. Demande qu\'on te le renvoie.';voir(1)})}};
+const arrive=()=>{if(/^#(avis|rep|ask|sui)=/.test(location.hash)){const h=location.hash;if(h[1]==='r'||h[1]==='s')history.replaceState(history.state,'',location.pathname);ouvrirLien(h).catch(()=>{page='bureau';D=null;msg='Ce lien est abîmé. Demande qu\'on te le renvoie.';voir(1)})}};
 addEventListener('hashchange',arrive);arrive();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
