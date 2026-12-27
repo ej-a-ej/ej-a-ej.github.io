@@ -138,11 +138,11 @@ button.dos::before{content:"";position:absolute;left:-1px;top:-9px;width:84px;he
 .sousliste{display:flex;flex-direction:column;gap:12px}
 .arg{display:grid;grid-template-columns:62px 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--trait);align-items:start}
 .arg b{font-size:15px}.arg .pour{color:#1F6A45}.arg .contre{color:#A3231B}.arg div{min-width:0;overflow-wrap:anywhere}
-.arg button.nu{font-size:15px;display:block}
+.mini{display:flex;gap:0 18px;flex-wrap:wrap}.mini button.nu{font-size:15px;color:var(--doux)!important}
 .etape{display:grid;grid-template-columns:44px 1fr;gap:4px;border-bottom:1px solid var(--trait);align-items:start}
 .etape:last-child,.arg:last-of-type{border-bottom:0}
 .etape label{align-items:center;justify-content:center;min-height:48px}.etape input{width:26px;height:26px;margin:0;accent-color:#47735A}
-.carte .etape button.nu{display:flex;flex-direction:column;gap:2px;padding:10px 0;text-decoration:none;width:100%;background:none!important;border:0!important;min-width:0}
+:is(.carte,details) .etape button.nu{display:flex;flex-direction:column;gap:2px;padding:10px 0;text-decoration:none;width:100%;background:none!important;border:0!important;min-width:0}
 .suite{border:2px solid var(--encre)!important}
 .jauge{height:10px;border-radius:5px;background:var(--trait);overflow:hidden}.jauge i{display:block;height:100%;background:#47735A}
 .deux{display:flex;gap:8px;flex-wrap:wrap}.deux>*{flex:1 1 130px}
@@ -159,9 +159,9 @@ button.dos::before{content:"";position:absolute;left:-1px;top:-9px;width:84px;he
    Tout reste dans ce telephone, sauf le fichier que l'on partage. */
 const CLE='tata-bureau-1',MARQUE='=== POUR TATA, NE PAS MODIFIER ===';
 const PSEUDOS=['Théière','Galet','Plume','Bouton','Parapluie','Tabouret','Citron'];
-const ETATS=['à explorer','en essai','gardée','abandonnée'],URG=['Pas pressé','Bientôt','Urgent'];
+const ETATS=['on y réfléchit','on essaie','on garde','on laisse'],URG=['Pas pressé','Bientôt','Urgent'];
 const LOOKS=[['toto','Comme TOTO'],['table','La table'],['cahier','Le cahier'],['couleurs','Les couleurs']];
-const LIENS=['va avec','dépend de','s\'oppose à','remplace'];
+const LIENS=['va bien avec','a besoin de','ne va pas avec','remplace'];
 const TEINTES=['#3F7F9B','#C07A45','#7B9A3A','#8765A8','#A3524F','#3A8A83'];
 const AUTRES=[['Nuage',"Une voix qui lit l'écran."],['Lanterne','Des images à la place des mots.'],['Moulin','Trois gros boutons par page, pas plus.'],['Cerise',"Un proche règle l'appli une bonne fois."],['Bougie','Une couleur pour chaque besoin.']];
 const hasard=n=>Math.floor(Math.random()*n);
@@ -225,8 +225,8 @@ const desc=id=>{const r=[id];for(const x of r)for(const d of sousD(x))if(!r.incl
 const lignee=id=>{const r=[];let d=dosN(id);while(d&&!r.includes(d)){r.unshift(d);d=dosN(d.parent)}return r};
 const nomD=id=>lignee(id).map(d=>d.nom).join(' › ');
 const arbre=(id,n)=>sousD(id).flatMap(d=>[[d,n],...arbre(d.id,n+1)]);
-const optD=(sauf)=>[['','Directement dans le sujet'],...arbre('',0).filter(([d])=>!sauf||!desc(sauf).includes(d.id)).map(([d,n])=>[d.id,'\u2003'.repeat(n)+d.nom])];
-const optR=()=>[...arbre('',0).map(([d,n])=>['d:'+d.id,'Dossier : '+nomD(d.id)]),...D.pistes.map(y=>['i:'+y.id,'Idée : '+y.t])];
+const optD=(sauf)=>[['','Pas de dossier'],...arbre('',0).filter(([d])=>!sauf||!desc(sauf).includes(d.id)).map(([d,n])=>[d.id,'\u2003'.repeat(n)+d.nom])];
+const optR=()=>[...arbre('',0).map(([d,n])=>['d:'+d.id,'Dossier « '+nomD(d.id)+' »']),...D.pistes.map(y=>['i:'+y.id,y.t])];
 const nomR=r=>{const id=r.slice(2),x=r[0]==='d'?dosN(id):D.pistes.find(y=>y.id===id);return x?(r[0]==='d'?nomD(id):x.t):''};
 const dosR=r=>r[0]==='d'?r.slice(2):r[0]==='i'?(D.pistes.find(y=>y.id===r.slice(2))||{dos:''}).dos:'';
 const teinte=id=>TEINTES[Math.max(0,D.dossiers.findIndex(d=>d.id===(lignee(id)[0]||{}).id))%TEINTES.length];
@@ -235,7 +235,7 @@ const qui=x=>{const r=[];if(x.par)r.push('vient de '+x.par);else if(!D.cree&&!D.
 const touche=()=>{if(P&&P.par)P.moi=true};
 const titreDec=d=>(d.pistes.find(y=>y.id===d.dec.id)||{t:d.dec.titre}).t;
 /* etapes : dans l'ordre des dates, jamais avant ce qu'elles attendent */
-const quand=j=>j?new Date(j+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',...(j.slice(0,4)!==dans(0).slice(0,4)?{year:'numeric'}:{})}):'sans date';
+const quand=j=>j===dans(0)?"aujourd'hui":j===dans(1)?'demain':j?new Date(j+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',...(j.slice(0,4)!==dans(0).slice(0,4)?{year:'numeric'}:{})}):'quand on veut';
 const etapesDe=f=>{const s=desc(f);return D.etapes.filter(x=>s.includes(dosR(x.ref)))};
 const ordre=l=>{const r=[],vu=new Set(),va=x=>{if(vu.has(x.id))return;vu.add(x.id);const a=l.find(z=>z.id===x.apres);if(a)va(a);r.push(x)};[...l].sort((a,b)=>(a.jour||'9999').localeCompare(b.jour||'9999')).forEach(va);return r};
 const attend=x=>D.etapes.find(z=>z.id===x.apres);
@@ -244,7 +244,7 @@ const prochaine=l=>ordre(l).find(x=>!x.fait&&!bloquee(x));
 const suitesDe=id=>{const r=[id];for(const x of r)for(const z of D.etapes)if(z.apres===x&&!r.includes(z.id))r.push(z.id);return r};
 const euro=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:n%1?2:0});
 const compte=l=>{const f=t=>l.filter(c=>c.sens===t).reduce((a,c)=>a+c.nb,0),d=f(0),g=f(1);return {d,g,reste:g-d}};
-const pc=y=>[y.args.filter(a=>a.sens).length+' pour',y.args.filter(a=>!a.sens).length+' contre'].join(', ');
+const pc=y=>[y.args.filter(a=>a.sens).length+' oui',y.args.filter(a=>!a.sens).length+' non'].join(', ');
 const etatP=y=>[ETATS[y.etat]+(y.etat===3&&y.raison?' : '+y.raison.replace(/\.$/,''):''),y.args.length&&pc(y),y.chiffres.length&&pl(y.chiffres.length,'chiffre'),y.photos.length&&pl(y.photos.length,'photo')].filter(Boolean).join(', ');
 /* photos */
 const PH=new Map();
@@ -261,73 +261,75 @@ const tete=(t,s)=>`<header>${btn('retour','','Retour','nu')}<h1>${beau(t)}</h1>$
 const chemin=d=>{const n=d.etapes.length;return `<span class="chemin" aria-hidden="true">${[d.pistes.length+d.notes.length,d.pistes.some(y=>y.args.length),d.dec,n&&d.etapes.every(x=>x.fait)].map(x=>`<i class="${x?'ok':''}"></i>`).join('')}</span>`};
 const rangP=y=>`<button class="piste ${['','','gardee','aband'][y.etat]}" data-a="idee" data-v="${e(y.id)}"><span class="titre ${y.etat===3?'raye':''}">${beau(y.t||'Idée sans nom')}</span><span class="info">${e(etatP(y))}</span></button>`;
 const rangD=d=>{const s=desc(d.id),i=D.pistes.filter(y=>s.includes(y.dos)).length,n=D.notes.filter(y=>s.includes(y.dos)).length,t=etapesDe(d.id),k=s.length-1;
-  return `<button class="dos" style="--c:${teinte(d.id)}" data-a="entre" data-v="${e(d.id)}"><span class="titre">${beau(d.nom)}</span><span class="info">${[k&&pl(k,'sous-dossier'),pl(i,'idée'),n&&pl(n,'note'),t.length&&`${t.filter(x=>x.fait).length} sur ${pl(t.length,'étape')}`].filter(Boolean).join(', ')}</span></button>`};
-const infoE=x=>{const a=attend(x),r=x.ref&&nomR(x.ref);return `<span class="info">${e([quand(x.jour),x.qui,r].filter(Boolean).join(', '))}</span>${a&&!a.fait&&!x.fait?`<span class="info">Attend : ${e(a.quoi)}</span>`:''}${!x.fait&&x.jour&&x.jour<dans(0)?'<span class="alerte">En retard</span>':''}${a&&a.jour&&x.jour&&x.jour<a.jour?'<span class="alerte">Prévue avant ce qu\'elle attend</span>':''}`};
+  return `<button class="dos" style="--c:${teinte(d.id)}" data-a="entre" data-v="${e(d.id)}"><span class="titre">${beau(d.nom)}</span><span class="info">${[k&&pl(k,'dossier')+' dedans',pl(i,'idée'),n&&pl(n,'note'),t.length&&`${t.filter(x=>!x.fait).length} à faire`].filter(Boolean).join(', ')}</span></button>`};
+const infoE=x=>{const a=attend(x),r=x.ref&&nomR(x.ref);return `<span class="info">${e([quand(x.jour),x.qui,r].filter(Boolean).join(', '))}</span>${a&&!a.fait&&!x.fait?`<span class="info">D'abord : ${e(a.quoi)}</span>`:''}${!x.fait&&x.jour&&x.jour<dans(0)?'<span class="alerte">La date est passée</span>':''}${a&&a.jour&&x.jour&&x.jour<a.jour?'<span class="alerte">Trop tôt : l\'autre n\'est pas finie</span>':''}`};
 const rangE=x=>`<div class="etape"><label><input type="checkbox" data-fait="${e(x.id)}" ${x.fait?'checked':''} aria-label="Fait : ${e(x.quoi)}"></label><button class="nu" data-a="etape" data-v="${e(x.id)}"><span class="titre ${x.fait?'raye':''}">${beau(x.quoi)}</span>${infoE(x)}</button></div>`;
-const suite=l=>{const x=prochaine(l);return x?`<div class="carte suite"><p class="petit">La prochaine étape</p><h2>${beau(x.quoi)}</h2><p>${e([quand(x.jour),x.qui].filter(Boolean).join(', '))}</p>${!x.fait&&x.jour&&x.jour<dans(0)?'<p class="alerte">En retard</p>':''}${btn('fait',x.id,"C'est fait",'fort')}</div>`:''};
-const rangA=(a,m)=>`<div class="arg"><b class="${a.sens?'pour':'contre'}">${a.sens?'Pour':'Contre'}</b><div>${e(a.t)}${a.preuve?`<p class="petit">Preuve : ${e(a.preuve)}</p>`:''}${a.par?`<p class="petit">${e(a.par)}</p>`:''}${m?btn('otea',a.id,'Enlever','nu'):''}</div></div>`;
+const suite=l=>{const x=prochaine(l);return x?`<div class="carte suite"><p class="petit">Et maintenant ?</p><h2>${beau(x.quoi)}</h2><p>${e([quand(x.jour),x.qui].filter(Boolean).join(', '))}</p>${!x.fait&&x.jour&&x.jour<dans(0)?'<p class="alerte">La date est passée</p>':''}${btn('fait',x.id,"C'est fait !",'fort')}</div>`:''};
+const rangA=(a,m)=>`<div class="arg"><b class="${a.sens?'pour':'contre'}">${a.sens?'Oui, car':'Non, car'}</b><div>${e(a.t)}${a.preuve?`<p class="petit">Je le sais par : ${e(a.preuve)}</p>`:''}${a.par?`<p class="petit">${e(a.par)}</p>`:''}${m?`<div class="mini">${a.preuve?'':btn('preuve',a.id,'Je le sais par…','nu')}${btn('otea',a.id,'Enlever','nu')}</div>`:''}</div></div>`;
 const sur=u=>/^https?:\/\/[^\s]+$/i.test(u);
 const liensDe=r=>D.liens.filter(l=>l.a===r||l.b===r);
 const rangL=(l,m)=>`<div class="ligne"><div><strong>${e(nomR(l.a))}</strong><br>${LIENS[l.k]}<br><strong>${e(nomR(l.b))}</strong></div>${m?btn('otel',l.id,'Enlever'):''}</div>`;
 const rangW=(w,m)=>`<div class="ligne"><div><a href="${e(w.url)}" target="_blank" rel="noopener noreferrer">${e(w.nom||w.url)}</a>${w.ref&&nomR(w.ref)?`<p class="petit">${e(nomR(w.ref))}</p>`:''}</div>${m?btn('otew',w.id,'Enlever'):''}</div>`;
 const chapeau=()=>{const f=lignee(F);return `<header><div class="fil">${btn('va','bureau','Bureau','nu')}${F?`<span>›</span>${btn('entre','','Le sujet','nu')}`:''}${f.slice(0,-1).map(d=>`<span>›</span>${btn('entre',d.id,e(d.nom),'nu')}`).join('')}</div>
   <h1>${beau(F?f[f.length-1].nom:D.q)}</h1><p class="petit">${F?beau(D.q):[URG[D.urg],D.resp&&e(D.resp),D.date&&e(D.date),D.de&&'version de '+e(D.de)].filter(Boolean).join(', ')}</p></header>
-  <div class="onglets">${[['dossier','Dossier'],['args','Pour ou contre'],['etapes','Étapes'],['liens','Liens']].map(([k,t])=>`<button data-a="onglet" data-v="${k}" ${page===k?'aria-current="page"':''}>${t}</button>`).join('')}</div>`};
+  <div class="onglets">${[['dossier','Idées'],['args','Oui, non'],['etapes','À faire'],['liens','Liens']].map(([k,t])=>`<button data-a="onglet" data-v="${k}" ${page===k?'aria-current="page"':''}>${t}</button>`).join('')}</div>`};
 const choisis=()=>[D.notes.filter(x=>x.montre&&!x.raye),D.pistes.filter(x=>x.montre)];
 const etiquette=()=>{const [n,p]=choisis();return `<div class="carte etiquette"><p class="pastille">${URG[D.urg]}</p><h2>${beau(D.q)}</h2>
-  <p>${D.resp?'Responsable : '+e(D.resp)+'<br>':''}Partagé par : ${e(S.moi||'ton prénom')}<br>Le ${jour()}, version ${D.v+1}<br>Dedans : ${[pl(p.length,'idée'),pl(n.length,'note'),D.mE&&D.etapes.length&&pl(D.etapes.length,'étape'),D.dec&&D.dec.montre&&'la décision'].filter(Boolean).join(', ')}</p></div>`};
+  <p>${D.resp?'À qui parler : '+e(D.resp)+'<br>':''}De la part de : ${e(S.moi||'ton prénom')}<br>Le ${jour()}, version ${D.v+1}<br>Dedans : ${[pl(p.length,'idée'),pl(n.length,'note'),D.mE&&D.etapes.length&&pl(D.etapes.length,'étape'),D.dec&&D.dec.montre&&'la décision'].filter(Boolean).join(', ')}</p></div>`};
 const V={
 bureau:()=>`<h1>${S.look==='table'?'Sur ma table':'Mon bureau'}</h1><p role="status" ${msg?'':'hidden'}>${e(msg)}</p>
-  <div class="liste">${[...S.sujets].sort((a,b)=>b.urg-a.urg).map(d=>{const f=d.etapes.filter(x=>x.fait).length;return `<button class="sujet u${d.urg}" data-a="ouvre" data-v="${e(d.id)}"><span class="pastille">${URG[d.urg]}${d.dec?', décidé':''}</span><span class="titre">${beau(d.q)}</span><span class="info">${d.de?'Version '+d.v0+' de '+e(d.de)+'. ':d.resp?e(d.resp)+'. ':''}${[d.dossiers.length&&pl(d.dossiers.length,'dossier'),pl(d.pistes.length,'idée'),d.etapes.length&&`${f} sur ${pl(d.etapes.length,'étape')}`].filter(Boolean).join(', ')}</span>${chemin(d)}</button>`}).join('')||'<p>Rien ici pour l\'instant. Pose ton premier sujet.</p>'}</div>
+  <div class="liste">${[...S.sujets].sort((a,b)=>b.urg-a.urg).map(d=>{const f=d.etapes.filter(x=>x.fait).length;return `<button class="sujet u${d.urg}" data-a="ouvre" data-v="${e(d.id)}"><span class="pastille">${URG[d.urg]}${d.dec?', décidé':''}</span><span class="titre">${beau(d.q)}</span><span class="info">${d.de?'Version '+d.v0+' de '+e(d.de)+'. ':d.resp?e(d.resp)+'. ':''}${[d.dossiers.length&&pl(d.dossiers.length,'dossier'),pl(d.pistes.length,'idée'),d.etapes.length&&(d.etapes.length-f?`${d.etapes.length-f} à faire`:'tout est fait')].filter(Boolean).join(', ')}</span>${chemin(d)}</button>`}).join('')||'<p>Tu as quoi en tête ?</p>'}</div>
   ${S.sujets.some(d=>d.sid==='exemple-velos')?'':btn('zele','',"Voir l'exemple d'un sujet très travaillé")}
   <fieldset class="etats"><legend>L'habit de Tata</legend>${LOOKS.map(([k,t])=>`<button data-a="look" data-v="${k}" aria-pressed="${S.look===k}">${t}</button>`).join('')}</fieldset>
   <p class="petit">Essai. Tout reste dans ce téléphone, sauf ce que tu partages.</p>`,
-nouveau:()=>`${tete('Nouveau sujet')}<div class="carte">${champ('La question','nq','',3,140)}${btn('neuf','','Poser sur mon bureau','fort')}</div>`,
+nouveau:()=>`${tete('Nouveau sujet')}<div class="carte">${champ('C\'est quoi, la question ?','nq','',3,140)}${btn('neuf','','C\'est parti','fort')}</div>`,
 dossier:()=>{const id=D.pistes.filter(y=>y.dos===F),n=D.notes.filter(x=>x.dos===F),s=sousD(F);return `${chapeau()}
-  ${!F&&D.dec?`<div class="carte choisie"><p class="petit">Décidé le ${e(D.dec.jour)}${D.dec.par?', par '+e(D.dec.par):''}</p><h2>${beau(titreDec(D))}</h2>${D.dec.txt?`<p>${e(D.dec.txt)}</p>`:''}${btn('va','dec','Ouvrir la décision')}</div>`:''}
+  ${!F&&D.dec?`<div class="carte choisie"><p class="petit">C'est décidé, le ${e(D.dec.jour)}${D.dec.par?', par '+e(D.dec.par):''}</p><h2>${beau(titreDec(D))}</h2>${D.dec.txt?`<p>${e(D.dec.txt)}</p>`:''}${btn('va','dec','Revoir')}</div>`:''}
   ${suite(etapesDe(F))}
-  ${s.length?`<h2>${F?'Sous-dossiers':'Dossiers'}</h2><div class="sousliste">${s.map(rangD).join('')}</div>`:''}
-  ${btn('va','sousd',F?'Ajouter un sous-dossier':'Ajouter un dossier')}
-  <h2>${s.length&&!F?'Idées sans dossier':'Idées'}</h2>${id.length?`<div class="liste">${id.map(rangP).join('')}</div>`:'<p>Aucune ici. Appuie sur « Noter ».</p>'}
-  ${n.length?`<h2>Le vrac</h2><div class="bouts">${[...n].reverse().map(x=>`<button class="bout" data-a="note" data-v="${e(x.id)}"><span class="${x.raye?'raye':''}">${e(x.t)}</span></button>`).join('')}</div>`:''}
-  ${F?btn('va','reglage','Renommer ou déplacer ce dossier','nu'):btn('va','sujet','La question, l\'urgence et le QR','nu')}${D.pistes.length>1?btn('va','melange','Mélanger deux idées','nu'):''}`},
-args:()=>{const s=desc(F),l=D.pistes.filter(y=>s.includes(y.dos));return `${chapeau()}${l.length?l.map(y=>`<div class="carte"><h2 class="${y.etat===3?'raye':''}">${beau(y.t)}</h2><p class="petit">${e([y.dos&&nomD(y.dos),ETATS[y.etat]].filter(Boolean).join(', '))}</p>${y.args.length?`<div>${[...y.args].sort((a,b)=>b.sens-a.sens).map(a=>rangA(a)).join('')}</div>`:'<p>Pas encore d\'argument.</p>'}${btn('idee',y.id,'Argumenter cette idée')}</div>`).join(''):'<p>Aucune idée ici pour l\'instant.</p>'}`},
+  ${s.length?`<h2>${F?'Dedans':'Mes dossiers'}</h2><div class="sousliste">${s.map(rangD).join('')}</div>`:''}
+  ${btn('va','sousd',F?'Un dossier dedans':'Un nouveau dossier')}
+  <h2>${s.length&&!F?'Pas encore rangées':'Les idées'}</h2>${id.length?`<div class="liste">${id.map(rangP).join('')}</div>`:s.length?'<p class="petit">Rien qui traîne.</p>':'<p>Une idée ? Appuie sur « Noter ».</p>'}
+  ${n.length?`<h2>En passant</h2><div class="bouts">${[...n].reverse().map(x=>`<button class="bout" data-a="note" data-v="${e(x.id)}"><span class="${x.raye?'raye':''}">${e(x.t)}</span></button>`).join('')}</div>`:''}
+  ${F?btn('va','reglage','Changer ce dossier','nu'):btn('va','sujet','Le sujet et son QR','nu')}${D.pistes.length>1?btn('va','melange','Mélanger deux idées','nu'):''}`},
+args:()=>{const s=desc(F),l=D.pistes.filter(y=>s.includes(y.dos));return `${chapeau()}${l.length?l.map(y=>`<div class="carte"><h2 class="${y.etat===3?'raye':''}">${beau(y.t)}</h2><p class="petit">${e([y.dos&&nomD(y.dos),ETATS[y.etat]].filter(Boolean).join(', '))}</p>${y.args.length?`<div>${[...y.args].sort((a,b)=>b.sens-a.sens).map(a=>rangA(a)).join('')}</div>`:'<p>Tu en penses quoi ?</p>'}${btn('idee',y.id,'Dire ce que j\'en pense')}</div>`).join(''):'<p>Pas encore d\'idée ici.</p>'}`},
 etapes:()=>{const l=etapesDe(F),f=l.filter(x=>x.fait).length;return `${chapeau()}
-  ${l.length?`<div><p>${f?pl(f,'étape')+(f>1?' faites':' faite'):'Aucune étape faite'} sur ${l.length}</p><div class="jauge"><i style="width:${Math.round(f/l.length*100)}%"></i></div></div>`:'<p>Aucune étape. Quelle est la toute première chose à faire ?</p>'}
+  ${l.length?`<div><p>${f===l.length?'Tout est fait, bravo !':f?`Déjà ${f} sur ${l.length}`:'On commence ?'}</p><div class="jauge"><i style="width:${Math.round(f/l.length*100)}%"></i></div></div>`:'<p>Par quoi on commence ?</p>'}
   ${suite(l)}${l.length?`<div class="carte">${ordre(l).map(rangE).join('')}</div>`:''}
-  <div class="carte">${neufch('Nouvelle étape','equoi')}${btn('plusE',F?'d:'+F:'','Ajouter','fort')}</div>`},
+  <div class="carte">${neufch(l.length?'Et après ?':'La toute première chose','equoi')}${btn('plusE',F?'d:'+F:'','Ajouter','fort')}</div>`},
 liens:()=>{const s=desc(F),ok=r=>!F||s.includes(dosR(r)),l=D.liens.filter(x=>ok(x.a)||ok(x.b)),w=D.web.filter(x=>!F||x.ref&&ok(x.ref)),o=optR();return `${chapeau()}
-  <h2>Ce qui se tient</h2>${l.length?`<div class="carte">${l.map(x=>rangL(x,1)).join('')}</div>`:'<p>Rien n\'est encore relié.</p>'}
-  ${o.length>1?`<div class="carte">${choix('Relier','data-n="la"',o,F?'d:'+F:o[0][0])}${choix('Comment','data-n="lk"',LIENS.map((t,i)=>[String(i),t]),'0')}${choix('À','data-n="lb"',o,o[1][0])}${btn('plusL','','Relier','fort')}</div>`:''}
-  <h2>Sur internet</h2>${w.length?`<div class="carte">${w.map(x=>rangW(x,1)).join('')}</div>`:''}
-  <div class="carte">${neufch('Nom','wn')}${neufch('Adresse, qui commence par https://','wu','url')}${choix('Pour quoi','data-n="wr"',[['','Tout le sujet'],...o],F?'d:'+F:'')}${btn('plusW','','Garder ce lien')}</div><p role="status">${e(msg)}</p>`},
-sousd:()=>`${tete(F?'Nouveau sous-dossier':'Nouveau dossier',F?'Dans : '+e(nomD(F)):'')}<div class="carte">${neufch('Son nom','dn')}${btn('plusD','','Créer','fort')}</div>`,
-reglage:()=>`${tete('Ce dossier')}<div class="carte">${champ('Son nom','dnom',dosN(F).nom)}${choix('Il se trouve dans','data-c="dpar"',optD(F),dosN(F).parent)}${btn('oteD','','Enlever ce dossier')}<p class="petit">Ce qu'il contient remonte d'un étage, rien n'est perdu.</p></div>`,
-noter:()=>`${tete('Noter',F?'Dans : '+e(nomD(F)):'')}<div class="carte">${champ('Jette ce qui te vient','nv',brou,5,500)}<div class="deux">${btn('jeter','','Garder dans le vrac')}${btn('plusp','','En faire une idée','fort')}</div></div>`,
-note:()=>`${tete('Une note')}<div class="carte"><p class="${NT.raye?'raye':''}">${e(NT.t)}</p>${qui(NT)}${choix('Rangée dans','data-c="ndos"',optD(),NT.dos)}<div class="deux">${btn('raye',NT.id,NT.raye?'Remettre':'Rayer')}${NT.raye?'':btn('monte',NT.id,'En faire une idée','fort')}</div></div>`,
-idee:()=>{const y=P,r='i:'+y.id,c=compte(y.chiffres),t=D.etapes.filter(x=>x.ref===r),l=liensDe(r),w=D.web.filter(x=>x.ref===r);return `${tete('Une idée',e(nomD(y.dos)))}${qui(y)}
-  <div class="carte">${champ("L'idée",'t',y.t,2)}${choix('Rangée dans','data-c="dos"',optD(),y.dos)}<fieldset class="etats"><legend>Où ça en est</legend>${ETATS.map((x,i)=>`<button data-a="etat" data-v="${i}" aria-pressed="${y.etat===i}">${x}</button>`).join('')}</fieldset>${y.etat===3?champ('Pourquoi on abandonne','raison',y.raison,2):''}${y.etat===2&&!(D.dec&&D.dec.id===y.id)?btn('tranche',y.id,"C'est décidé, on prend celle-ci",'fort'):''}</div>
-  <h2>Les arguments</h2><div class="carte">${y.args.length?`<div>${[...y.args].sort((a,b)=>b.sens-a.sens).map(a=>rangA(a,1)).join('')}</div>`:''}${neufch('Un argument','at')}${neufch('La preuve, si tu en as une','ap')}<div class="deux">${btn('plusA','1','Pour')}${btn('plusA','0','Contre')}</div></div>
-  <h2>Les étapes de cette idée</h2><div class="carte">${ordre(t).map(rangE).join('')}${neufch('Quoi faire','equoi')}${btn('plusE',r,"Ajouter l'étape")}</div>
-  ${pli('es','Le petit essai'+(y.essai?' (écrit)':''),champ('Comment vérifier sans tout construire ?','essai',y.essai,3))}
-  ${pli('ch','Chiffres'+(y.chiffres.length?` (reste ${euro(c.reste)})`:''),y.chiffres.map(x=>`<div class="ligne"><div>${e(x.quoi)}</div><b>${x.sens?'+':'−'} ${euro(x.nb)}</b>${btn('oteb','chiffres:'+x.id,'Enlever')}</div>`).join('')
-    +(y.chiffres.length?`<p>Dépenses : ${euro(c.d)}<br>Rentrées : ${euro(c.g)}<br><strong>Reste : ${euro(c.reste)}</strong></p>`:'')+neufch('Quoi','quoi')+neufch('Combien, en euros','nb','text','inputmode="decimal"')+`<div class="deux">${btn('chiffre','0','Dépense')}${btn('chiffre','1','Rentrée')}</div>`)}
-  ${pli('ph','Photos'+(y.photos.length?` (${y.photos.length})`:''),y.photos.map(x=>`${PH.has(x.id)?`<img src="${PH.get(x.id)}" alt="${e(x.leg||'Photo sans légende')}">`:'<p>Photo introuvable sur ce téléphone.</p>'}<label>Légende<input type="text" data-leg="${e(x.id)}" maxlength="100" value="${e(x.leg)}"></label>${btn('oteb','photos:'+x.id,'Enlever la photo')}`).join('')
+  <h2>Ce qui va ensemble</h2>${l.length?`<div class="carte">${l.map(x=>rangL(x,1)).join('')}</div>`:'<p>Une idée en appelle une autre ? Relie-les.</p>'}
+  ${o.length>1?pli('rel','Relier deux choses',choix('Celle-ci','data-n="la"',o,F?'d:'+F:o[0][0])+choix('…','data-n="lk" aria-label="Comment elles se relient"',LIENS.map((t,i)=>[String(i),t]),'0')+choix('celle-là','data-n="lb"',o,o[1][0])+btn('plusL','','Relier','fort')):''}
+  <h2>À lire, à voir</h2>${w.length?`<div class="carte">${w.map(x=>rangW(x,1)).join('')}</div>`:''}
+  ${pli('web','Garder une page internet',neufch('Colle l\'adresse','wu','url','placeholder="https://…"')+neufch('C\'est quoi ?','wn')+choix('C\'est pour…','data-n="wr"',[['','Tout le sujet'],...o],F?'d:'+F:'')+btn('plusW','','Garder','fort'))}<p role="status">${e(msg)}</p>`},
+sousd:()=>`${tete('Un nouveau dossier',F?'Dans : '+e(nomD(F)):'')}<div class="carte">${neufch('On l\'appelle comment ?','dn')}${btn('plusD','','Créer','fort')}</div>`,
+reglage:()=>`${tete('Changer ce dossier')}<div class="carte">${champ('Son nom','dnom',dosN(F).nom)}${choix('Le mettre dans…','data-c="dpar"',optD(F),dosN(F).parent)}${btn('oteD','','Enlever ce dossier')}<p class="petit">Ce qu'il y a dedans n'est pas perdu.</p></div>`,
+noter:()=>`${tete('Noter',F?'Dans : '+e(nomD(F)):'')}<div class="carte">${champ('Dis-le comme ça vient','nv',brou,5,500)}<div class="deux">${btn('jeter','','Juste une note')}${btn('plusp','','C\'est une idée','fort')}</div></div>`,
+note:()=>`${tete('Une note')}<div class="carte"><p class="${NT.raye?'raye':''}">${e(NT.t)}</p>${qui(NT)}${choix('Dans quel dossier ?','data-c="ndos"',optD(),NT.dos)}<div class="deux">${btn('raye',NT.id,NT.raye?'Remettre':'Rayer')}${NT.raye?'':btn('monte',NT.id,'C\'est une idée !','fort')}</div></div>`,
+idee:()=>{const y=P,r='i:'+y.id,c=compte(y.chiffres),t=D.etapes.filter(x=>x.ref===r),l=liensDe(r),w=D.web.filter(x=>x.ref===r);return `${tete(y.t||'Une idée',e(nomD(y.dos)))}${qui(y)}
+  <fieldset class="etats"><legend>On en fait quoi ?</legend>${ETATS.map((x,i)=>`<button data-a="etat" data-v="${i}" aria-pressed="${y.etat===i}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</fieldset>
+  ${y.etat===3?`<div class="carte">${champ('Pourquoi on laisse ?','raison',y.raison,2)}</div>`:''}${y.etat===2&&!(D.dec&&D.dec.id===y.id)?btn('tranche',y.id,"C'est décidé, on prend celle-ci",'fort'):''}
+  <h2>Bonne idée ?</h2><div class="carte">${y.args.length?`<div>${[...y.args].sort((a,b)=>b.sens-a.sens).map(a=>rangA(a,1)).join('')}</div>`:''}${neufch(y.args.length?'Autre chose ?':'Tu en penses quoi ?','at','text','placeholder="C\'est gratuit, c\'est trop loin…"')}<div class="deux">${btn('plusA','1','Oui, car…')}${btn('plusA','0','Non, car…')}</div></div>
+  ${pli('et','À faire'+(t.length?` (${t.filter(x=>!x.fait).length})`:''),ordre(t).map(rangE).join('')+neufch(t.length?'Et après ?':'Par quoi on commence ?','equoi')+btn('plusE',r,'Ajouter'))}
+  ${pli('es','Essayer en petit'+(y.essai?' ✓':''),champ('Comment voir vite si ça marche ?','essai',y.essai,3))}
+  ${pli('ch','Combien ça coûte ?'+(y.chiffres.length?` (${c.reste<0?'il manque '+euro(-c.reste):'il reste '+euro(c.reste)})`:''),y.chiffres.map(x=>`<div class="ligne"><div>${e(x.quoi)}</div><b>${x.sens?'+':'−'} ${euro(x.nb)}</b>${btn('oteb','chiffres:'+x.id,'Enlever')}</div>`).join('')
+    +(y.chiffres.length?`<p>On paie ${euro(c.d)}, on reçoit ${euro(c.g)}.<br><strong>${c.reste<0?'Il manque '+euro(-c.reste):'Il reste '+euro(c.reste)}.</strong></p>`:'')+neufch('Quoi ?','quoi')+neufch('Combien d\'euros ?','nb','text','inputmode="decimal"')+`<div class="deux">${btn('chiffre','0','On paie')}${btn('chiffre','1','On reçoit')}</div>`)}
+  ${pli('ph','Photos'+(y.photos.length?` (${y.photos.length})`:''),y.photos.map(x=>`${PH.has(x.id)?`<img src="${PH.get(x.id)}" alt="${e(x.leg||'Photo sans légende')}">`:'<p>Photo introuvable sur ce téléphone.</p>'}<label>On voit quoi ?<input type="text" data-leg="${e(x.id)}" maxlength="100" value="${e(x.leg)}"></label>${btn('oteb','photos:'+x.id,'Enlever')}`).join('')
     +`<label class="bouton">Ajouter une photo<input type="file" id="photo" accept="image/*"></label><p class="petit">La photo est réduite, et le lieu de prise de vue est retiré.</p>`)}
-  ${pli('li','Liens'+(l.length+w.length?` (${l.length+w.length})`:''),l.map(x=>rangL(x)).join('')+w.map(x=>rangW(x)).join('')+btn('versL','','Relier ou ajouter un lien'))}<p role="status">${e(msg)}</p>`},
-etape:()=>{const no=suitesDe(E.id);return `${tete('Une étape')}<div class="carte">${champ('Quoi faire','quoi',E.quoi,2,200)}<label>Pour quand<input type="date" data-c="jour" value="${e(E.jour)}"></label>${champ('Qui','qui',E.qui)}${choix('Elle attend','data-c="apres"',[['','Rien, on peut la commencer'],...ordre(D.etapes).filter(x=>!no.includes(x.id)).map(x=>[x.id,x.quoi])],E.apres)}${choix('Elle fait partie de','data-c="ref"',[['','Tout le sujet'],...optR()],E.ref)}
-  <label class="case"><input type="checkbox" data-fait="${e(E.id)}" ${E.fait?'checked':''}><span>C'est fait</span></label>${btn('oteE','','Enlever cette étape')}</div>`},
-dec:()=>{const x=D.dec,y=D.pistes.find(z=>z.id===x.id);return `${tete('La décision',e(x.jour)+(x.par?', par '+e(x.par)+(x.moi?', retouchée par toi':''):''))}<div class="carte"><h2>${beau(titreDec(D))}</h2>${y&&y.etat!==2?'<p class="alerte">Attention : cette idée n\'est plus « gardée ».</p>':''}${champ('Ce qui est décidé, en une phrase','dectxt',x.txt,3,200)}${btn('otedec','','Annuler la décision')}</div>${y&&y.args.length?`<h2>Les arguments</h2><div class="carte"><div>${y.args.map(a=>rangA(a)).join('')}</div></div>`:''}`},
+  ${pli('li','Liens'+(l.length+w.length?` (${l.length+w.length})`:''),l.map(x=>rangL(x)).join('')+w.map(x=>rangW(x)).join('')+btn('versL','','Relier à autre chose'))}${btn('va','ranger','Changer la phrase ou le dossier','nu')}<p role="status">${e(msg)}</p>`},
+ranger:()=>`${tete('Changer cette idée')}<div class="carte">${champ('La phrase','t',P.t,3)}${choix('Dans quel dossier ?','data-c="dos"',optD(),P.dos)}</div>`,
+etape:()=>{const no=suitesDe(E.id);return `${tete('À faire')}<div class="carte">${champ('Quoi ?','quoi',E.quoi,2,200)}<label>Pour quand ?<input type="date" data-c="jour" value="${e(E.jour)}"></label>${champ('Qui s\'en occupe ?','qui',E.qui)}${choix('Il faut d\'abord finir…','data-c="apres"',[['','Rien, on peut y aller'],...ordre(D.etapes).filter(x=>!no.includes(x.id)).map(x=>[x.id,x.quoi])],E.apres)}${choix('C\'est pour…','data-c="ref"',[['','Tout le sujet'],...optR()],E.ref)}
+  <label class="case"><input type="checkbox" data-fait="${e(E.id)}" ${E.fait?'checked':''}><span>C'est fait</span></label>${btn('oteE','','Enlever')}</div>`},
+dec:()=>{const x=D.dec,y=D.pistes.find(z=>z.id===x.id);return `${tete('C\'est décidé',e(x.jour)+(x.par?', par '+e(x.par)+(x.moi?', retouchée par toi':''):''))}<div class="carte"><h2>${beau(titreDec(D))}</h2>${y&&y.etat!==2?'<p class="alerte">Tu as changé d\'avis sur cette idée. On garde quand même ?</p>':''}${champ('En une phrase, on fait quoi ?','dectxt',x.txt,3,200)}${btn('otedec','','Finalement, non')}</div>${y&&y.args.length?`<h2>Pourquoi</h2><div class="carte"><div>${y.args.map(a=>rangA(a)).join('')}</div></div>`:''}`},
 melange:()=>`${tete('Mélanger deux idées','Les deux premières restent. Une troisième naît.')}<div class="carte">${D.pistes.map(y=>`<label class="case"><input type="checkbox" data-mel="${e(y.id)}" ${mel.includes(y.id)?'checked':''}><span>${e(y.t)}</span></label>`).join('')}<button class="fort" data-a="mel" ${mel.length===2?'':'disabled'}>Mélanger</button></div>`,
 montrer:()=>{const [n,p]=choisis(),dc=D.dec&&D.dec.montre,k=(id,on,t,s)=>`<label class="case"><input type="checkbox" data-montre="${e(id)}" ${on?'checked':''}><span>${e(t)}${s?`<br><span class="petit">${e(s)}</span>`:''}</span></label>`,nn=D.notes.filter(x=>!x.raye),tout=[...D.pistes,...nn];
-  return `${tete('Montrer','Coche ce qui part. Le reste ne quitte pas ton téléphone.')}
+  return `${tete('Montrer','Coche ce que tu veux montrer. Le reste reste chez toi.')}
   ${tout.length||D.etapes.length?`<div class="deux">${btn('coche','1','Tout cocher')}${btn('coche','','Tout décocher')}</div>
-  <div class="carte">${D.dec?k('dec',dc,titreDec(D),'La décision'):''}${D.etapes.length?k('etapes',D.mE,'Toutes les étapes',pl(D.etapes.length,'étape')+', avec les prénoms et les dates'):''}${D.liens.length+D.web.length?k('liens',D.mL,'Les liens','Seulement entre les choses cochées'):''}</div>
-  ${[['',0],...arbre('',0).map(([d])=>[d.id])].map(([id])=>{const l=D.pistes.filter(y=>y.dos===id),m=nn.filter(y=>y.dos===id);return l.length+m.length?`<h2>${e(id?nomD(id):'Sans dossier')}</h2><div class="carte">${l.map(y=>k(y.id,y.montre,y.t,etatP(y))).join('')}${m.map(x=>k(x.id,x.montre,x.t,'Note du vrac')).join('')}</div>`:''}).join('')}`:"<p>Rien à montrer pour l'instant.</p>"}
-  ${n.length||p.length||dc||D.mE?`<div class="carte">${champ('Mon prénom, écrit sur le fichier','moi',S.moi,0,40)}</div><h2>L'étiquette du fichier</h2><div id="etiq">${etiquette()}</div>${btn('partage','','Partager le fichier','fort')}`:''}<p role="status">${e(msg)}</p>`},
-sujet:()=>`${tete('La question')}<div class="carte"><h2 id="q">${beau(D.q)}</h2><div class="qr">${qr()}</div><p class="petit">Ce QR contient le sujet en texte. Il marche sans internet.</p></div>
-  ${D.cree?`<div class="carte">${champ('La question','q',D.q,2,140)}${champ('Responsable','resp',D.resp,0,40)}${champ('Ouverture','date',D.date)}<fieldset class="etats"><legend>Urgence</legend>${URG.map((t,i)=>`<button data-a="urg" data-v="${i}" aria-pressed="${D.urg===i}">${t}</button>`).join('')}</fieldset></div>`
-  :`<div class="carte"><p>${D.resp?'Responsable : '+e(D.resp)+'<br>':''}${D.date?'Ouverture : '+e(D.date)+'<br>':''}Urgence : ${URG[D.urg]}${D.resp?', mise par '+e(D.resp):''}</p></div>`}
+  <div class="carte">${D.dec?k('dec',dc,titreDec(D),'Ce qu\'on a décidé'):''}${D.etapes.length?k('etapes',D.mE,'Ce qu\'il y a à faire','Avec les prénoms et les dates'):''}${D.liens.length+D.web.length?k('liens',D.mL,'Les liens','Entre les choses cochées'):''}</div>
+  ${[['',0],...arbre('',0).map(([d])=>[d.id])].map(([id])=>{const l=D.pistes.filter(y=>y.dos===id),m=nn.filter(y=>y.dos===id);return l.length+m.length?`<h2>${e(id?nomD(id):'Pas encore rangé')}</h2><div class="carte">${l.map(y=>k(y.id,y.montre,y.t,etatP(y))).join('')}${m.map(x=>k(x.id,x.montre,x.t,'Une note')).join('')}</div>`:''}).join('')}`:"<p>Rien à montrer pour l'instant.</p>"}
+  ${n.length||p.length||dc||D.mE?`<div class="carte">${champ('Ton prénom','moi',S.moi,0,40)}</div><h2>Ce que les autres verront d'abord</h2><div id="etiq">${etiquette()}</div>${btn('partage','','Envoyer','fort')}`:''}<p role="status">${e(msg)}</p>`},
+sujet:()=>`${tete('Le sujet')}<div class="carte"><h2 id="q">${beau(D.q)}</h2><div class="qr">${qr()}</div><p class="petit">Fais-le scanner, le sujet passe. Même sans internet.</p></div>
+  ${D.cree?`<div class="carte">${champ('La question','q',D.q,2,140)}${champ('On en parle à qui ?','resp',D.resp,0,40)}${champ('On se voit quand ?','date',D.date)}<fieldset class="etats"><legend>C'est pressé ?</legend>${URG.map((t,i)=>`<button data-a="urg" data-v="${i}" aria-pressed="${D.urg===i}">${t}</button>`).join('')}</fieldset></div>`
+  :`<div class="carte"><p>${URG[D.urg]}${D.resp?', d\'après '+e(D.resp):''}.${D.date?'<br>On se voit : '+e(D.date):''}</p></div>`}
   ${D.demo?btn('va','reunion','Aller à la réunion (exemple)'):''}${btn('enleve','','Enlever ce sujet de mon bureau','nu')}`,
 reunion:()=>{const l=AUTRES.map(x=>x.slice());if(D.phrase.trim())l.splice(D.place,0,[D.pseudo,D.phrase.trim()]);return D.ouvert?`${tete(l.length+' idées, ouvertes ensemble')}`+l.map(x=>{const c=D.choix===x[1];return `<div class="carte ${c?'choisie':''}"><p class="petit">${e(x[0])}</p><h2>${e(x[1])}</h2>${c?"<p>Le groupe l'a choisie.</p>":btn('choix',x[1],'On a choisi celle-ci')}</div>`}).join('')
   :`${tete('Ma phrase')}<div class="carte">${champ('Mon idée, en une phrase','phrase',D.phrase,3,140)}<p>Signé <strong>${e(D.pseudo)}</strong> <span class="petit">(pseudo tiré au sort)</span></p><label class="case"><input type="checkbox" data-b ${D.bagage?'checked':''}><span>J'ai du bagage. Je le sors si l'idée est choisie.</span></label></div>
@@ -363,11 +365,11 @@ function fichier(){
     dossiers:D.dossiers.filter(d=>garde.has(d.id)),notes:n.map(tri),
     pistes:p.map(y=>({...tri(y),args:y.args.map(a=>({...a,par:a.par||S.moi})),pour:texte(y,1),contre:texte(y,0),essai:y.essai,etat:y.etat,raison:y.raison,chiffres:y.chiffres,photos:y.photos.filter(x=>PH.has(x.id)).map(x=>({leg:x.leg,img:PH.get(x.id)}))})),
     plan:et.map(x=>({...x,ref:x.ref&&ok(x.ref)?x.ref:''})),liens:D.mL?D.liens.filter(l=>ok(l.a)&&ok(l.b)):[],web:D.mL?D.web.filter(w=>!w.ref||ok(w.ref)):[]};
-  const bloc=y=>[`IDÉE : ${y.t} (${ETATS[y.etat]})`,...[...y.args].sort((a,b)=>b.sens-a.sens).map(a=>`  ${a.sens?'Pour':'Contre'} : ${a.t}${a.preuve?' (preuve : '+a.preuve+')':''}`),y.essai&&'  Essai : '+y.essai,y.raison&&'  Pourquoi abandonnée : '+y.raison,...y.chiffres.map(c=>`  ${c.sens?'Rentrée':'Dépense'} : ${c.quoi}, ${euro(c.nb)}`),y.chiffres.length&&'  Reste : '+euro(compte(y.chiffres).reste),y.photos.length&&`  Photos : ${y.photos.length}, à voir dans Tata`,'  De : '+y.par].filter(Boolean).join('\n')+'\n';
+  const bloc=y=>[`IDÉE : ${y.t} (${ETATS[y.etat]})`,...[...y.args].sort((a,b)=>b.sens-a.sens).map(a=>`  ${a.sens?'Oui, car':'Non, car'} : ${a.t}${a.preuve?' (je le sais par : '+a.preuve+')':''}`),y.essai&&'  Pour essayer : '+y.essai,y.raison&&'  Pourquoi on laisse : '+y.raison,...y.chiffres.map(c=>`  ${c.sens?'On reçoit':'On paie'} : ${c.quoi}, ${euro(c.nb)}`),y.chiffres.length&&'  Il reste : '+euro(compte(y.chiffres).reste),y.photos.length&&`  Photos : ${y.photos.length}, à voir dans Tata`,'  De : '+y.par].filter(Boolean).join('\n')+'\n';
   const l=['SUJET : '+D.q,'URGENCE : '+URG[D.urg],D.resp&&'RESPONSABLE : '+D.resp,'PARTAGÉ PAR : '+S.moi,`LE : ${jour()}, version ${v}`,`DEDANS : ${[pl(p.length,'idée'),pl(n.length,'note'),et.length&&pl(et.length,'étape'),dc&&'la décision'].filter(Boolean).join(', ')}`,'',
     dc&&`DÉCISION : ${o.choix}${o.choixTxt?'\n  '+o.choixTxt:''}\n  Le ${o.choixJour}, par ${o.choixPar}\n`,
     ...['',...arbre('',0).map(([d])=>d.id)].flatMap(id=>{const a=o.pistes.filter(y=>y.dos===id),b=o.notes.filter(y=>y.dos===id);return a.length+b.length?[id&&`--- ${nomD(id)} ---\n`,...a.map(bloc),...b.map(x=>`NOTE : ${x.t}\n  De : ${x.par}\n`)]:[]}),
-    et.length&&'ÉTAPES',...ordre(o.plan).map((x,i)=>{const a=o.plan.find(z=>z.id===x.apres);return `  ${i+1}. [${x.fait?'fait':'à faire'}] ${x.quoi}, ${quand(x.jour)}${x.qui?', '+x.qui:''}${a?' (après « '+a.quoi+' »)':''}`}),et.length&&' ',
+    et.length&&'À FAIRE',...ordre(o.plan).map((x,i)=>{const a=o.plan.find(z=>z.id===x.apres);return `  ${i+1}. [${x.fait?'fait':'à faire'}] ${x.quoi}, ${quand(x.jour)}${x.qui?', '+x.qui:''}${a?' (après « '+a.quoi+' »)':''}`}),et.length&&' ',
     o.liens.length+o.web.length&&'LIENS',...o.liens.map(x=>`  ${nomR(x.a)} ${LIENS[x.k]} ${nomR(x.b)}`),...o.web.map(w=>`  ${w.nom||'Lien'} : ${w.url}`)].filter(x=>typeof x==='string').join('\n');
   const net=(x,k)=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,k);
   return new File([l+'\n\n'+MARQUE+'\n'+JSON.stringify(o)+'\n'],`Tata_${net(D.q,40)||'sujet'}_${net(S.moi,20)||'moi'}_v${v}.txt`,{type:'text/plain'})}
@@ -405,9 +407,9 @@ const A={
   ouvre(v){pile=[];const d=S.sujets.find(x=>x.id===v);pile.push({page:'bureau',F:'',y:scrollY});D=d;F='';page='dossier';msg='';voir(1)},
   onglet(v){page=v;msg='';voir();app.querySelector(`[data-a=onglet][data-v="${v}"]`).focus({preventScroll:true})},
   entre(v){pile.push({page,F,y:scrollY});F=v;page='dossier';msg='';voir(1)},
-  neuf(){const t=lire('nq');if(t){D=sujet(t);S.sujets.push(D);F='';pile=[{page:'bureau',F:'',y:0},{page:'dossier',F:'',y:0}];page='sujet';msg='';voir(1)}},
+  neuf(){const t=lire('nq');if(t){D=sujet(t);S.sujets.push(D);F='';pile=[{page:'bureau',F:'',y:0}];page='dossier';msg='';voir(1)}},
   plusD(){const t=neuve('dn');if(t){const d={id:code(),nom:t.slice(0,60),parent:F};D.dossiers.push(d);remonter()}},
-  oteD(){const d=dosN(F);if(!confirm('Enlever ce dossier ? Ce qu\'il contient remonte d\'un étage.'))return;for(const x of sousD(F))x.parent=d.parent;for(const x of[...D.pistes,...D.notes])if(x.dos===F)x.dos=d.parent;
+  oteD(){const d=dosN(F);if(!confirm('On enlève ce dossier ? Ce qu\'il y a dedans reste.'))return;for(const x of sousD(F))x.parent=d.parent;for(const x of[...D.pistes,...D.notes])if(x.dos===F)x.dos=d.parent;
     for(const x of[...D.etapes,...D.web])if(x.ref==='d:'+F)x.ref=d.parent?'d:'+d.parent:'';D.liens=D.liens.filter(l=>l.a!=='d:'+F&&l.b!=='d:'+F);D.dossiers=D.dossiers.filter(x=>x!==d);F=d.parent;page='dossier';pile=[{page:'bureau',F:'',y:0}];voir(1)},
   jeter(){const t=lire('nv');if(t){D.notes.push(note(t,{dos:F}));brou='';remonter()}},
   plusp(){const t=lire('nv');if(t){brou='';P=idee(t,{dos:F});D.pistes.push(P);page='idee';plis=new Set();voir(1)}},
@@ -417,26 +419,27 @@ const A={
   idee(v){pile.push({page,F,P,E,NT,y:scrollY});P=trouve(v);plis=new Set();page='idee';msg='';voir(1)},
   etat(v){P.etat=+v;touche();voir();app.querySelector(`[data-a=etat][data-v="${v}"]`).focus()},
   urg(v){D.urg=+v;voir();app.querySelector(`[data-a=urg][data-v="${v}"]`).focus()},
-  plusA(v){const t=neuve('at');if(!t)return dire("Écris d'abord l'argument.");P.args.push(arg(+v,t,neuve('ap')));touche();msg='';voir();app.querySelector('[data-n=at]').focus()},
+  plusA(v){const t=neuve('at');if(!t)return dire('Écris un mot, puis choisis oui ou non.');P.args.push(arg(+v,t));touche();msg='';voir();app.querySelector('[data-n=at]').focus()},
+  preuve(v){const a=P.args.find(x=>x.id===v),t=prompt('Tu le sais comment ? Un courrier, une visite, quelqu\'un…');if(t&&t.trim()){a.preuve=t.trim().slice(0,200);touche();voir()}},
   otea(v){P.args=P.args.filter(a=>a.id!==v);touche();voir()},
   plusE(v){const t=neuve('equoi');if(!t)return app.querySelector('[data-n=equoi]').focus();const x=etape(t,{ref:v});D.etapes.push(x);A.etape(x.id)},
   etape(v){pile.push({page,F,P,E,NT,y:scrollY});E=D.etapes.find(x=>x.id===v);page='etape';msg='';voir(1)},
   fait(v){D.etapes.find(x=>x.id===v).fait=true;voir()},
-  oteE(){if(!confirm('Enlever cette étape ?'))return;for(const x of D.etapes)if(x.apres===E.id)x.apres=E.apres;D.etapes=D.etapes.filter(x=>x!==E);remonter()},
+  oteE(){if(!confirm('On l\'enlève ?'))return;for(const x of D.etapes)if(x.apres===E.id)x.apres=E.apres;D.etapes=D.etapes.filter(x=>x!==E);remonter()},
   versL(){aller('liens')},
   plusL(){const a=neuve('la'),b=neuve('lb'),k=+neuve('lk');if(a===b)return dire('Choisis deux choses différentes.');D.liens.push({id:code(),a,k,b});msg='';voir()},
   otel(v){D.liens=D.liens.filter(x=>x.id!==v);voir()},
-  plusW(){let u=neuve('wu');if(u&&!/^[a-z]+:/i.test(u))u='https://'+u;if(!sur(u))return dire("Cette adresse n'a pas l'air d'un lien internet.");D.web.push({id:code(),nom:neuve('wn'),url:u,ref:neuve('wr')});msg='';voir()},
+  plusW(){let u=neuve('wu');if(u&&!/^[a-z]+:/i.test(u))u='https://'+u;if(!sur(u))return dire("Je ne reconnais pas cette adresse. Tu peux la recopier ?");D.web.push({id:code(),nom:neuve('wn'),url:u,ref:neuve('wr')});msg='';voir()},
   otew(v){D.web=D.web.filter(x=>x.id!==v);voir()},
-  tranche(v){if(D.dec&&!confirm('Remplacer la décision déjà prise ?'))return;D.dec={id:v,titre:trouve(v).t,txt:'',jour:jour(),par:'',moi:false,montre:false};aller('dec')},
-  otedec(){if(confirm('Annuler la décision ? Les idées restent.')){D.dec=null;remonter()}},
+  tranche(v){if(D.dec&&!confirm('On avait déjà décidé autre chose. On change ?'))return;D.dec={id:v,titre:trouve(v).t,txt:'',jour:jour(),par:'',moi:false,montre:false};aller('dec')},
+  otedec(){if(confirm('On revient dessus ? Les idées restent.')){D.dec=null;remonter()}},
   mel(){const [a,b]=mel.map(trouve),cp=k=>[...a[k],...b[k]].map(x=>({...x}));P=idee(a.t+' + '+b.t,{dos:a.dos===b.dos?a.dos:'',args:cp('args'),chiffres:cp('chiffres'),photos:cp('photos')});D.pistes.push(P);mel=[];page='idee';plis=new Set();voir(1)},
   chiffre(v){const q=neuve('quoi'),b=neuve('nb').replace(/[\s\u00a0\u202f€]/g,'').replace(',','.'),n=Number(b);
-    if(!q||!/^\d+(\.\d+)?$/.test(b))return dire('Il faut un nom et un nombre, par exemple 40 ou 12,50.');P.chiffres.push({id:code(),quoi:q,nb:Math.round(n*100)/100,sens:+v});touche();msg='';voir()},
+    if(!q||!/^\d+(\.\d+)?$/.test(b))return dire('Dis-moi quoi, et combien : 40 ou 12,50 par exemple.');P.chiffres.push({id:code(),quoi:q,nb:Math.round(n*100)/100,sens:+v});touche();msg='';voir()},
   oteb(v){const [k,id]=v.split(':');P[k]=P[k].filter(x=>x.id!==id);touche();voir()},
   coche(v){const o=!!v;for(const x of[...D.pistes,...D.notes])x.montre=o&&!x.raye;D.mE=o&&!!D.etapes.length;D.mL=o;if(D.dec)D.dec.montre=o;voir()},
   async partage(){
-    if(!S.moi.trim()){msg="Écris d'abord ton prénom, pour l'étiquette.";voir();app.querySelector('[data-c=moi]').focus();return}
+    if(!S.moi.trim()){msg="Et ton prénom ? Comme ça, ils sauront que c'est toi.";voir();app.querySelector('[data-c=moi]').focus();return}
     S.moi=S.moi.trim();const f=fichier(),d=D;
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});msg='Fichier partagé.'}else throw 0}
     catch(x){if(x&&x.name==='AbortError')return;
@@ -465,7 +468,7 @@ app.addEventListener('input',ev=>{const t=ev.target,c=t.dataset.c,refaire=s=>{vo
   else if(c==='ndos')NT.dos=t.value;
   else if(page==='sujet'){D[c]=t.value;app.querySelector('.qr').innerHTML=qr();if(c==='q')document.getElementById('q').textContent=t.value}
   else if(page==='etape')E[c]=t.value;
-  else if(page==='idee'){P[c]=t.value;touche()}
+  else if(page==='idee'||page==='ranger'){P[c]=t.value;touche()}
   garder()});
 garder();voir();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
