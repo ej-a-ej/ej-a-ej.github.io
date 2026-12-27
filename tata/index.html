@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12332D">
+<title>Tata, essai</title>
+<style>
+:root{--encre:#12332D;--doux:#3F5751;--fond:#E3EBE8;--trait:#B4C5C0;--or:#F4BC3D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.4 system-ui,sans-serif}
+#app{max-width:520px;margin:0 auto;padding:20px 20px 100px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:28px;line-height:1.15;margin:0;overflow-wrap:anywhere}
+h2{font-size:20px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+p{margin:0;overflow-wrap:anywhere}
+.petit{font-size:15px;color:var(--doux)}
+.carte{background:#fff;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.choisie{background:var(--or)}.choisie .petit{color:var(--encre)}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+input[type=text],textarea{width:100%;font:17px/1.35 system-ui,sans-serif;color:var(--encre);background:#fff;border:2px solid var(--doux);border-radius:10px;padding:10px 12px;resize:vertical}
+button{font:600 17px/1.25 system-ui,sans-serif;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--encre);background:#fff;color:var(--encre);cursor:pointer}
+button.fort{background:var(--encre);color:#fff}
+button.lien{border:0;background:none;padding:10px 0;text-align:left;text-decoration:underline}
+button.rang{border:0;border-radius:14px;padding:16px;text-align:left;font-weight:400}
+button:disabled{border-color:var(--trait);color:var(--doux);cursor:default}
+:focus-visible{outline:3px solid #1F6FD1;outline-offset:2px}
+.qr svg{display:block;width:240px;height:240px;margin:0 auto}
+.etats{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.etats legend{font-weight:600;font-size:15px;margin-bottom:6px}
+.etats button{font-size:15px;min-height:44px;padding:8px 12px}
+.etats button[aria-pressed=true]{background:var(--encre);color:#fff}
+.case{flex-direction:row;align-items:center;gap:10px;font-weight:400;min-height:44px}
+.case input{width:22px;height:22px;margin:0;accent-color:var(--encre);flex-shrink:0}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{border:0;border-radius:0;min-height:64px;padding:4px;font-size:15px;font-weight:500;color:var(--doux)}
+nav button[aria-current]{color:var(--encre);font-weight:700;box-shadow:inset 0 4px 0 var(--or)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav aria-label="Pages"><div id="nav"></div></nav>
+<script src="qrcode.js"></script>
+<script>
+'use strict';
+/* Tata, essai : tout reste dans ce telephone. Le ramassage par scan n'existe pas encore. */
+const CLE='tata-essai-1';
+const PSEUDOS=['Théière','Galet','Plume','Bouton','Parapluie','Tabouret','Citron'];
+const ETATS=['à explorer','en essai','gardée','abandonnée'];
+const hasard=n=>Math.floor(Math.random()*n);
+const neuf=()=>({
+  q:'Comment utiliser AMUDDU sans savoir lire ?',date:'Samedi 9 janvier, 18 h',resp:'Julie',
+  phrase:'',pseudo:PSEUDOS[hasard(PSEUDOS.length)],bagage:false,place:hasard(6),ouvert:false,choix:null,n:10,
+  morceaux:[
+    {nom:"Comprendre l'écran",pilote:'',regle:'Hors ligne, et léger',pistes:[
+      {id:1,t:'Des images à la place des mots',pour:'On comprend sans lire.',contre:'Une image peut avoir un autre sens ailleurs.',essai:"Montrer dix images à trois personnes et demander ce qu'elles voient.",etat:0,raison:''}]},
+    {nom:'Entendre',pilote:'',regle:'Hors ligne, et léger',pistes:[
+      {id:2,t:'La voix du téléphone',pour:'Elle ne pèse presque rien.',contre:"Elle change d'un téléphone à l'autre.",essai:'Écouter cinq phrases sur deux téléphones, réseau coupé.',etat:0,raison:''},
+      {id:3,t:'Des voix enregistrées',pour:'Une vraie personne, dans sa langue.',contre:"C'est plus lourd, et il faut refaire si le texte change.",essai:'Enregistrer les cinq mêmes phrases et regarder le poids.',etat:0,raison:''}]},
+    {nom:'Appuyer',pilote:'',regle:'Hors ligne, et léger',pistes:[
+      {id:4,t:'Trois gros boutons par page',pour:'On se trompe moins.',contre:'Il faut plus de pages.',essai:"Regarder quelqu'un chercher « j'ai mal » sans l'aider.",etat:0,raison:''}]}
+  ]});
+const AUTRES=[['Nuage',"Une voix qui lit l'écran."],['Lanterne','Des images à la place des mots.'],['Moulin','Trois gros boutons par page, pas plus.'],['Cerise',"Un proche règle l'appli une bonne fois."],['Bougie','Une couleur pour chaque besoin.']];
+let S;try{S=JSON.parse(localStorage.getItem(CLE))}catch(e){}
+if(!S||!S.morceaux)S=neuf();
+const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
+let page='question',m=null,p=null,mel=[],msg='';
+const app=document.getElementById('app');
+const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const champ=(lib,ch,val,lignes,max)=>`<label>${lib}${lignes?`<textarea data-c="${ch}" rows="${lignes}" maxlength="${max||200}">${e(val)}</textarea>`:`<input type="text" data-c="${ch}" maxlength="${max||60}" value="${e(val)}">`}</label>`;
+const idees=()=>{const l=AUTRES.map(x=>x.slice());if(S.phrase.trim())l.splice(S.place,0,[S.pseudo,S.phrase.trim()]);return l};
+const texteQR=()=>`${S.q}\nOuverture : ${S.date}\nResponsable : ${S.resp}\nRien de privé ici. On peut parfois deviner qui écrit.`;
+function qr(){const q=qrcode(0,'L');q.addData(unescape(encodeURIComponent(texteQR())),'Byte');q.make();return q.createSvgTag({cellSize:4,margin:16,scalable:true,alt:'QR code de la question'})}
+const V={
+question:()=>`<p class="petit">Tata, premier essai. Tout reste dans ce téléphone.</p>
+  <h1>${e(S.q)}</h1>
+  <div class="carte"><div class="qr">${qr()}</div><p class="petit">Ce QR contient la question en texte. Il marche sans internet.</p></div>
+  <div class="carte">${champ('La question','q',S.q,2,120)}${champ('Ouverture','date',S.date)}${champ('Responsable, à qui parler en cas de souci','resp',S.resp)}</div>
+  <button class="lien" data-a="zero">Tout remettre à zéro</button>`,
+phrase:()=>`<p class="petit">${e(S.q)}</p><h1>Ma phrase</h1>
+  <div class="carte">${champ('Mon idée, en une phrase','phrase',S.phrase,4,140)}<p>Signé <strong>${e(S.pseudo)}</strong> <span class="petit">(pseudo tiré au sort)</span></p>
+  <label class="case"><input type="checkbox" data-b ${S.bagage?'checked':''}><span>J'ai du bagage : argent, contacts, dessin. Je le sors si l'idée est choisie.</span></label></div>
+  <p class="petit">Ta phrase est gardée toute seule. Le sujet peut parfois laisser deviner qui écrit.</p>
+  <button class="fort" data-a="va" data-v="idees">Voir les idées</button>`,
+idees:()=>{const l=idees();return `<p class="petit">${e(S.q)}</p>`+(S.ouvert?
+  `<h1>${l.length} idées, ouvertes ensemble</h1>`+l.map(x=>{const c=S.choix===x[1];return `<div class="carte ${c?'choisie':''}"><p class="petit">${e(x[0])}</p><h2>${e(x[1])}</h2>${c?`<p>Le groupe l'a choisie.</p><button class="fort" data-a="va" data-v="projet">Travailler cette idée</button>`:`<button data-a="choix" data-v="${e(x[1])}">On a choisi celle-ci</button>`}</div>`}).join('')
+  :`<h1>${l.length} phrases reçues</h1><div class="carte"><p>Elles sont fermées. Personne ne les voit avant l'ouverture.</p><button class="fort" data-a="ouvrir">Tout ouvrir</button></div><p class="petit">Dans cet essai, cinq phrases sont des exemples. Ramasser celles des autres téléphones n'existe pas encore.</p>`)},
+projet:()=>`<p class="petit">${e(S.q)}</p><h1>${S.choix?e(S.choix):'Le projet'}</h1>
+  ${S.choix?'':"<p>Aucune idée choisie pour l'instant. Tu peux déjà regarder les morceaux.</p>"}
+  <h2>Les morceaux</h2>${S.morceaux.map((x,i)=>`<button class="rang" data-a="morceau" data-v="${i}"><strong>${e(x.nom)}</strong><br><span class="petit">${x.pistes.length} piste${x.pistes.length>1?'s':''}${x.pilote?', pilote : '+e(x.pilote):''}</span></button>`).join('')}
+  <div class="carte">${champ('Nouveau morceau','nm','')}<button data-a="plusm">Ajouter le morceau</button></div>
+  <button class="fort" data-a="partage">Partager le projet en texte</button><p role="status">${e(msg)}</p>`,
+morceau:()=>{const x=S.morceaux[m];return `<button class="lien" data-a="va" data-v="projet">Retour aux morceaux</button><h1>${e(x.nom)}</h1>
+  <div class="carte">${champ('Pilote','pilote',x.pilote)}${champ('Obligatoire','regle',x.regle)}</div>
+  <h2>Les pistes</h2>${x.pistes.map((y,i)=>`<div class="carte"><h2>${e(y.t||'Piste sans nom')}</h2><p class="petit">${ETATS[y.etat]}${y.etat===3&&y.raison?' : '+e(y.raison):''}</p><button data-a="piste" data-v="${i}">Ouvrir la fiche</button><label class="case"><input type="checkbox" data-m="${y.id}" ${mel.includes(y.id)?'checked':''}><span>À mélanger</span></label></div>`).join('')}
+  <button data-a="mel" ${mel.length===2?'':'disabled'}>Mélanger deux pistes</button>
+  <div class="carte">${champ('Nouvelle piste','np','')}<button data-a="plusp">Ajouter la piste</button></div>`},
+piste:()=>{const y=S.morceaux[m].pistes[p];return `<button class="lien" data-a="morceau" data-v="${m}">Retour à « ${e(S.morceaux[m].nom)} »</button><h1>Fiche d'une piste</h1>
+  <div class="carte">${champ("L'idée",'t',y.t,2)}${champ('Le pour','pour',y.pour,3)}${champ('Le contre','contre',y.contre,3)}${champ('Le petit essai','essai',y.essai,3)}</div>
+  <div class="carte"><fieldset class="etats"><legend>Où ça en est</legend>${ETATS.map((t,i)=>`<button data-a="etat" data-v="${i}" aria-pressed="${y.etat===i}">${t}</button>`).join('')}</fieldset>${y.etat===3?champ('Pourquoi on abandonne','raison',y.raison,2):''}</div>`}
+};
+function voir(haut){
+  app.innerHTML=V[page]();
+  const ici={morceau:'projet',piste:'projet'}[page]||page;
+  document.getElementById('nav').innerHTML=[['question','Question'],['phrase','Ma phrase'],['idees','Idées'],['projet','Projet']].map(([k,t])=>`<button data-a="va" data-v="${k}" ${k===ici?'aria-current="page"':''}>${t}</button>`).join('');
+  if(haut)scrollTo(0,0);
+}
+const resume=()=>[S.q,S.choix?'Idée choisie : '+S.choix:'',...S.morceaux.map(x=>`\n${x.nom.toUpperCase()}${x.pilote?' (pilote : '+x.pilote+')':''}\nObligatoire : ${x.regle||'rien de noté'}\n`+x.pistes.map(y=>`- ${y.t} [${ETATS[y.etat]}]\n  Pour : ${y.pour}\n  Contre : ${y.contre}\n  Essai : ${y.essai}${y.raison?'\n  Pourquoi abandonnée : '+y.raison:''}`).join('\n'))].filter(Boolean).join('\n');
+const lire=c=>app.querySelector(`[data-c="${c}"]`).value.trim();
+const piste=t=>({id:++S.n,t,pour:'',contre:'',essai:'',etat:0,raison:''});
+const A={
+  va(v){page=v;msg='';voir(1)},
+  ouvrir(){S.ouvert=true;voir(1)},
+  choix(v){S.choix=v;voir()},
+  morceau(v){if(m!==+v)mel=[];m=+v;page='morceau';voir(1)},
+  piste(v){p=+v;page='piste';voir(1)},
+  etat(v){S.morceaux[m].pistes[p].etat=+v;voir();app.querySelector(`[data-a=etat][data-v="${v}"]`).focus()},
+  plusm(){const t=lire('nm');if(t){S.morceaux.push({nom:t,pilote:'',regle:'',pistes:[]});voir()}},
+  plusp(){const t=lire('np');if(t){S.morceaux[m].pistes.push(piste(t));p=S.morceaux[m].pistes.length-1;page='piste';voir(1)}},
+  mel(){const l=S.morceaux[m].pistes,[a,b]=mel.map(i=>l.find(y=>y.id===i)),n=piste(a.t+' + '+b.t);
+    n.pour=[a.pour,b.pour].filter(Boolean).join(' ');n.contre=[a.contre,b.contre].filter(Boolean).join(' ');l.push(n);mel=[];p=l.length-1;page='piste';voir(1)},
+  async partage(){const t=resume();try{if(navigator.share){await navigator.share({title:'Tata',text:t});return}await navigator.clipboard.writeText(t);msg='Texte copié. Tu peux le coller où tu veux.'}catch(x){if(x.name==='AbortError')return;msg="Le partage n'a pas marché sur cet appareil."}voir()},
+  zero(){if(confirm('Effacer ce que tu as écrit dans cet essai ?')){S=neuf();page='question';mel=[];voir(1)}}
+};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&!b.disabled){A[b.dataset.a](b.dataset.v);garder()}});
+app.addEventListener('input',ev=>{const t=ev.target,c=t.dataset.c;
+  if('b' in t.dataset)S.bagage=t.checked;
+  else if(t.dataset.m){const i=+t.dataset.m;mel=t.checked?[...mel,i]:mel.filter(x=>x!==i);app.querySelector('[data-a=mel]').disabled=mel.length!==2}
+  else if(['q','date','resp'].includes(c)){S[c]=t.value;app.querySelector('.qr').innerHTML=qr();if(c==='q')app.querySelector('h1').textContent=t.value}
+  else if(c==='phrase'){if(S.choix&&S.choix===S.phrase.trim())S.choix=null;S.phrase=t.value}
+  else if(c==='pilote'||c==='regle')S.morceaux[m][c]=t.value;
+  else if(c&&c!=='nm'&&c!=='np')S.morceaux[m].pistes[p][c]=t.value;
+  garder()});
+voir();
+</script>
+</body>
+</html>
