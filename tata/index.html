@@ -7,53 +7,113 @@
 <meta name="theme-color" content="#12332D">
 <title>Tata, essai</title>
 <style>
-:root{--encre:#12332D;--doux:#3F5751;--fond:#E3EBE8;--trait:#B4C5C0;--or:#F4BC3D}
+@font-face{font-family:Gabarito;src:url(polices/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Schibsted;src:url(polices/schibsted-grotesk.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Familjen;src:url(polices/familjen-grotesk.woff2) format('woff2');font-weight:400 700;font-display:swap}
+/* trois habits pour une seule appli : table, cahier, couleurs. Tout ce qui change d'un habit a l'autre est dans ces blocs. */
+:root{--f:Familjen;--fond:#F1F2F6;--sur:#17131F;--sur2:#4A4556;--encre:#17131F;--doux:#4A4556;--trait:#C9CBD6;--fort:#17131F;--forttxt:#fff;--or:#FFC93C;--r:16px;--barre:#F1F2F6}
+[data-look=table]{--f:Gabarito;--fond:#2F4390;--sur:#fff;--sur2:#DCE4FF;--encre:#18203F;--doux:#434B6E;--trait:#B9C3E6;--fort:#FFD447;--forttxt:#18203F;--or:#FFD447;--r:4px;--barre:#2F4390}
+[data-look=cahier]{--f:Schibsted;--fond:#fff;--sur:#111;--sur2:#5A5A5A;--encre:#111;--doux:#5A5A5A;--trait:#D4D4D4;--fort:#111;--forttxt:#fff;--or:#F1F1F1;--r:26px;--barre:#fff}
+[data-look=couleurs][data-page=bureau]{--fond:#17131F;--sur:#fff;--sur2:#D9D5E3;--fort:#fff;--forttxt:#17131F;--barre:#17131F}
+[data-look=couleurs][data-page=dossier]{--sur2:#17131F}
+[data-look=couleurs][data-page=dossier][data-u="0"]{--fond:#9FD3F7;--barre:#9FD3F7}
+[data-look=couleurs][data-page=dossier][data-u="1"]{--fond:#FFC93C;--barre:#FFC93C}
+[data-look=couleurs][data-page=dossier][data-u="2"]{--fond:#FF7A5C;--barre:#FF7A5C}
 *{box-sizing:border-box}
-body{margin:0;background:var(--fond);color:var(--encre);font:17px/1.4 system-ui,sans-serif}
-#app{max-width:520px;margin:0 auto;padding:20px 20px 100px;display:flex;flex-direction:column;gap:16px}
-h1{font-size:28px;line-height:1.15;margin:0;overflow-wrap:anywhere}
-h2{font-size:20px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+html{background:var(--fond)}
+body{margin:0;color:var(--sur);font:500 17px/1.4 var(--f),system-ui,sans-serif}
+[data-look=cahier] body{font-weight:400}
+#app{max-width:520px;margin:0 auto;padding:20px 20px 130px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:30px;line-height:1.1;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+header{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+h2{font-size:19px;line-height:1.25;margin:0;overflow-wrap:anywhere}
 p{margin:0;overflow-wrap:anywhere}
-.petit{font-size:15px;color:var(--doux)}
-.carte{background:#fff;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.petit{font-size:16px;color:var(--sur2)}
+.carte,details{color:var(--encre)}.carte .petit,details .petit{color:var(--doux)}
+.carte{background:#fff;border-radius:min(var(--r),18px);padding:16px;display:flex;flex-direction:column;gap:12px}
 .choisie{background:var(--or)}.choisie .petit{color:var(--encre)}
-label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
-input[type=text],textarea{width:100%;font:17px/1.35 system-ui,sans-serif;color:var(--encre);background:#fff;border:2px solid var(--doux);border-radius:10px;padding:10px 12px;resize:vertical}
-button{font:600 17px/1.25 system-ui,sans-serif;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--encre);background:#fff;color:var(--encre);cursor:pointer}
-button.fort{background:var(--encre);color:#fff}
-button.lien{border:0;background:none;padding:10px 0;text-align:left;text-decoration:underline}
-button.rang{border:0;border-radius:14px;padding:16px;text-align:left;font-weight:400}
-button:disabled{border-color:var(--trait);color:var(--doux);cursor:default}
-:focus-visible{outline:3px solid #1F6FD1;outline-offset:2px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:16px}
+input[type=text],textarea,input[type=date],select{width:100%;min-height:48px;font:17px/1.35 var(--f),system-ui,sans-serif;color:var(--encre);background:#fff;border:2px solid var(--doux);border-radius:min(var(--r),10px);padding:10px 12px;resize:vertical}
+button,label.bouton{font:600 17px/1.25 var(--f),system-ui,sans-serif;min-height:48px;padding:10px 16px;border-radius:var(--r);border:2px solid var(--sur);background:none;color:var(--sur);cursor:pointer}
+.carte button,.carte label.bouton,details button,details label.bouton{border-color:var(--encre);color:var(--encre)}
+button.fort{background:var(--fort);border-color:var(--fort);color:var(--forttxt)}
+button.lien{border:0;padding:8px 0;text-align:left;text-decoration:underline;font-weight:500}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #1F6FD1;outline-offset:2px;box-shadow:0 0 0 2px #fff}
 .qr svg{display:block;width:240px;height:240px;margin:0 auto}
-.etats{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
-.etats legend{font-weight:600;font-size:15px;margin-bottom:6px}
-.etats button{font-size:15px;min-height:44px;padding:8px 12px}
-.etats button[aria-pressed=true]{background:var(--encre);color:#fff}
-.case{flex-direction:row;align-items:center;gap:10px;font-weight:400;min-height:44px}
-.case input{width:22px;height:22px;margin:0;accent-color:var(--encre);flex-shrink:0}
-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom)}
-.pastille{display:inline-block;font-size:15px;font-weight:600;padding:4px 12px;border-radius:99px;border:2px solid var(--encre);background:#fff;color:var(--encre)}
-.u1{background:var(--or)}.u2{background:#A3231B;border-color:#A3231B;color:#fff}
-.raye{text-decoration:line-through;color:var(--doux)}
-.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{font-size:15px;min-height:44px;padding:8px 12px}
+.etats{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0;min-width:0}
+.etats legend{font-weight:600;font-size:16px;margin-bottom:6px;padding:0}
+.etats button{font-size:16px;min-height:44px;padding:8px 12px}
+.etats button[aria-pressed=true]{background:var(--sur);color:var(--fond)}
+.carte .etats button[aria-pressed=true]{background:var(--encre);color:#fff}
+label.case{flex-direction:row;align-items:center;gap:12px;font-weight:500;font-size:17px;min-height:44px}
+.case input{width:24px;height:24px;margin:0;accent-color:var(--encre);flex-shrink:0}
+.pastille{font-size:16px;font-weight:700}
+.raye{text-decoration:line-through;opacity:.7}
+.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{min-height:44px;padding:8px 12px;font-size:16px}
 .etiquette{border:2px dashed var(--encre)}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
-label.bouton{display:flex;align-items:center;justify-content:center;font-size:17px;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--encre);background:#fff;cursor:pointer;text-align:center}
+label.bouton{display:flex;flex-direction:row;align-items:center;justify-content:center;text-align:center}
 label.bouton:focus-within{outline:3px solid #1F6FD1;outline-offset:2px}
-nav[hidden]{display:none}
-details{background:#fff;border-radius:14px;padding:0 16px}
+details{background:#fff;border-radius:min(var(--r),18px);padding:0 16px}
 summary{padding:14px 0;font-weight:600;cursor:pointer;min-height:48px}
 details>div{display:flex;flex-direction:column;gap:12px;padding-bottom:16px}
 .ligne{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--trait);padding-bottom:10px}
 .ligne>div{flex:1;min-width:0;overflow-wrap:anywhere}.ligne b{white-space:nowrap}
-.ligne button{font-size:15px;min-height:44px;padding:6px 10px}
-.alerte{color:#A3231B;font-weight:600;font-size:15px}
-img{display:block;width:100%;border-radius:10px}
-input[type=date],select{width:100%;min-height:48px;font:17px system-ui,sans-serif;color:var(--encre);background:#fff;border:2px solid var(--doux);border-radius:10px;padding:8px 12px}
-nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav button{border:0;border-radius:0;min-height:64px;padding:4px;font-size:15px;font-weight:500;color:var(--doux)}
-nav button[aria-current]{color:var(--encre);font-weight:700;box-shadow:inset 0 4px 0 var(--or)}
+.ligne button{font-size:16px;min-height:44px;padding:6px 10px}
+.alerte{color:#A3231B;font-weight:600;font-size:16px}
+img{display:block;width:100%;border-radius:min(var(--r),10px)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--barre);padding:12px 0 calc(16px + env(safe-area-inset-bottom))}
+nav[hidden]{display:none}
+#nav{max-width:520px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#nav>*{min-height:56px;font-size:18px;padding:8px}
+/* les sujets, les pistes et les bouts de papier */
+.liste{display:flex;flex-direction:column;gap:12px}
+.sujet,.piste,.bout{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0;text-align:left;font-weight:inherit;border:0;color:var(--encre);background:#fff;overflow-wrap:anywhere}
+.titre{font-weight:700;line-height:1.15}
+.info{font-size:16px;line-height:1.35;color:var(--doux);font-weight:500}
+.piste .titre{font-size:20px}
+.bouts{display:flex;flex-direction:column;gap:8px}
+.chemin{display:none}
+/* A. la table */
+[data-look=table] .sujet{width:calc(100% - 20px);padding:16px 20px 20px;border-radius:0;box-shadow:0 6px 14px rgba(10,16,48,.35);transform:rotate(-1.4deg)}
+[data-look=table] .sujet:nth-child(even){align-self:flex-end;transform:rotate(1.1deg)}
+[data-look=table] .sujet .titre{font-size:23px}
+[data-look=table] .sujet .pastille{align-self:flex-start;padding:2px 10px;background:#D9E2FF}
+[data-look=table] .sujet.u1 .pastille{background:#FFD447}[data-look=table] .sujet.u2 .pastille{background:#B3201B;color:#fff}
+[data-look=table] .sujet.fini{background:#D9E2FF}[data-look=table] .sujet.fini .pastille{background:#18203F;color:#fff}
+[data-look=table] .piste{width:calc(100% - 26px);padding:13px 18px;border-radius:0;box-shadow:0 5px 12px rgba(10,16,48,.35);transform:rotate(-.7deg)}
+[data-look=table] .piste:nth-child(even){align-self:flex-end;transform:rotate(.8deg)}
+[data-look=table] .piste.gardee{background:#FFD447}[data-look=table] .piste.gardee .info{color:#30385C}
+[data-look=table] .bouts{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+[data-look=table] .bout{padding:12px 14px;border-radius:0;background:#D9E2FF;font-size:16px;transform:rotate(-1.2deg)}[data-look=table] .bout:nth-child(even){transform:rotate(1.2deg)}
+[data-look=table][data-page=dossier] header{margin:-20px -20px 4px;padding:16px 20px 20px;background:#fff;color:var(--encre)}
+[data-look=table][data-page=dossier] header button{color:var(--encre)}[data-look=table][data-page=dossier] header .petit{color:var(--doux)}
+/* B. le cahier */
+[data-look=cahier] .liste{gap:0}
+[data-look=cahier] .sujet,[data-look=cahier] .piste{padding:16px 0;border-radius:0;border-bottom:1px solid var(--trait)}
+[data-look=cahier] .sujet .titre{font-size:21px;font-weight:400}
+[data-look=cahier] .sujet.u1 .titre{font-size:28px;font-weight:500}
+[data-look=cahier] .sujet.u2 .titre{font-size:36px;letter-spacing:-.01em}[data-look=cahier] .sujet.u2 *{color:#C0121F}
+[data-look=cahier] .sujet .pastille{font-weight:500;order:1}[data-look=cahier] .sujet .info{order:2}
+[data-look=cahier] .info{font-weight:400}
+[data-look=cahier] .piste .titre{font-weight:500}[data-look=cahier] .piste.gardee .titre{font-weight:700}
+[data-look=cahier] .bout{padding:6px 0;font-size:17px;min-height:44px;border-radius:0}
+[data-look=cahier] h2{font-size:17px;font-weight:600}
+[data-look=cahier] .carte,[data-look=cahier] details{border:1px solid var(--trait);border-radius:10px}[data-look=cahier] .etiquette{border:2px dashed var(--encre)}
+/* C. les couleurs */
+[data-look=couleurs] .sujet{padding:18px 22px;border-radius:24px;background:#9FD3F7;min-height:140px}
+[data-look=couleurs] .sujet.u1{background:#FFC93C;min-height:190px}[data-look=couleurs] .sujet.u2{background:#FF7A5C;min-height:230px}
+[data-look=couleurs] .sujet .titre{font-size:23px;line-height:1.08}[data-look=couleurs] .sujet.u1 .titre{font-size:29px}[data-look=couleurs] .sujet.u2 .titre{font-size:36px}
+[data-look=couleurs] .sujet .info{margin-top:auto;color:var(--encre)}
+[data-look=couleurs][data-page=bureau] #app{padding-left:10px;padding-right:10px}[data-look=couleurs][data-page=bureau] #app>:not(.liste){margin:0 10px}
+[data-look=couleurs][data-page=bureau] .liste{gap:6px}
+[data-look=couleurs] .chemin{display:flex;gap:5px}
+.chemin i{flex:1;height:8px;border-radius:4px;background:rgba(23,19,31,.22)}.chemin i.ok{background:#17131F}
+[data-look=couleurs] .piste{padding:14px 18px;border-radius:18px}
+[data-look=couleurs] .piste.gardee{background:#17131F;color:#fff}[data-look=couleurs] .piste.gardee .info{color:#fff}
+[data-look=couleurs][data-page=dossier] .choisie{background:#fff}
+[data-look=couleurs] .bout{padding:6px 0;border-radius:0;background:none;font-size:17px;min-height:44px}
 </style>
 </head>
 <body>
@@ -85,6 +145,7 @@ function depart(){const d=exemple();try{const a=JSON.parse(localStorage.getItem(
   return {moi:'',sujets:[d]}}
 let S;try{S=JSON.parse(localStorage.getItem(CLE))}catch(e){}
 if(!S||!Array.isArray(S.sujets))S=depart();
+if(!['table','cahier','couleurs'].includes(S.look))S.look='couleurs';
 for(const d of S.sujets)d.pistes=d.pistes.map(y=>({chiffres:[],etapes:[],photos:[],...y}));
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){msg="Ce téléphone n'a pas pu enregistrer."}};
 let page='bureau',D=null,P=null,mel=[],msg='';
@@ -92,22 +153,17 @@ const app=document.getElementById('app'),barre=document.querySelector('nav');
 const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const champ=(lib,ch,val,lignes,max)=>`<label>${lib}${lignes?`<textarea data-c="${ch}" rows="${lignes}" maxlength="${max||300}">${e(val)}</textarea>`:`<input type="text" data-c="${ch}" maxlength="${max||60}" value="${e(val)}">`}</label>`;
 const btn=(a,v,t,k)=>`<button data-a="${a}" data-v="${e(v)}" class="${k||''}">${t}</button>`;
-const urgence=d=>`<span class="pastille u${d.urg}">${URG[d.urg]}</span>`;
 const pl=(n,m)=>n+' '+m+(n>1?'s':'');
 const qui=x=>{const r=[];if(x.par)r.push('vient de '+x.par);else if(!D.cree&&!D.demo)r.push('ajouté par toi');
   const t=[...x.ret,...(x.moi?['toi']:[])];if(t.length)r.push('retravaillé par '+t.join(', '));return r.length?`<p class="petit">${e(r.join(', '))}</p>`:''};
-const montrer=x=>`<label class="case"><input type="checkbox" data-montre="${e(x.id)}" ${x.montre?'checked':''}><span>À montrer</span></label>`;
 /* la decision : une piste gardee que l'on tranche. Elle ne part que si on la coche. */
 const titreDec=d=>(d.pistes.find(y=>y.id===d.dec.id)||{t:d.dec.titre}).t;
-const decision=()=>{if(!D.dec)return '';const x=D.dec,y=D.pistes.find(z=>z.id===x.id);return `<div class="carte choisie"><p class="petit">La décision, ${e(x.jour)}${x.par?', par '+e(x.par)+(x.moi?', retouchée par toi':''):''}</p><h2>${e(titreDec(D))}</h2>
-  ${y&&y.etat!==2?'<p class="alerte">Attention : cette piste n\'est plus « gardée ».</p>':''}${champ('Ce qui est décidé, en une phrase','dectxt',x.txt,2,200)}${montrer({id:'dec',montre:x.montre})}<div class="actions">${btn('otedec','','Annuler la décision')}</div></div>`};
 const choisis=()=>[D.notes.filter(x=>x.montre&&!x.raye),D.pistes.filter(x=>x.montre)];
 const jour=()=>new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const texteQR=()=>`${D.q}\nUrgence : ${URG[D.urg]}${D.date?'\nOuverture : '+D.date:''}${D.resp?'\nResponsable : '+D.resp:''}\nRien de privé ici. On peut parfois deviner qui écrit.`;
 function qr(){const q=qrcode(0,'L');q.addData(unescape(encodeURIComponent(texteQR())),'Byte');q.make();return q.createSvgTag({cellSize:4,margin:16,scalable:true,alt:'QR code du sujet'})}
-const tete=t=>`${btn('va','bureau','Retour au bureau','lien')}<div>${urgence(D)}</div><h1>${e(t)}</h1>`;
 const idees=()=>{const l=AUTRES.map(x=>x.slice());if(D.phrase.trim())l.splice(D.place,0,[D.pseudo,D.phrase.trim()]);return l};
-const etiquette=()=>{const [n,p]=choisis();return `<div class="carte etiquette"><div>${urgence(D)}</div><h2>${e(D.q)}</h2>
+const etiquette=()=>{const [n,p]=choisis();return `<div class="carte etiquette"><p class="pastille">${URG[D.urg]}</p><h2>${e(D.q)}</h2>
   <p>${D.resp?'Responsable : '+e(D.resp)+'<br>':''}Partagé par : ${e(S.moi||'ton prénom')}<br>Le ${jour()}, version ${D.v+1}<br>Dedans : ${pl(p.length,'piste')}, ${pl(n.length,'note')}${D.dec&&D.dec.montre?', la décision':''}</p></div>`};
 /* le bagage d'une piste : chiffres, etapes, photos */
 const PH=new Map();let plis=new Set();
@@ -134,42 +190,61 @@ function bag(y){const c=compte(y);return `<h2>Le bagage</h2>`
 const touche=()=>{if(P.par)P.moi=true};
 async function reduire(f){const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,1200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(u)}}
+const beau=s=>e(s).replace(/ ([?!:;])/g,'\u00a0$1');
+const LOOKS=[['table','La table'],['cahier','Le cahier'],['couleurs','Les couleurs']];
+const PARENT={dossier:'bureau',nouveau:'bureau',fiche:'dossier',note:'dossier',noter:'dossier',montrer:'dossier',dec:'dossier',melange:'dossier',sujet:'dossier',reunion:'sujet'};
+let NT=null,brou='';
+const retour=()=>btn('retour','',{bureau:'Retour au bureau',dossier:'Retour au sujet',sujet:'Retour'}[PARENT[page]],'lien');
+const tete=(t,s)=>`<header>${retour()}<h1>${beau(t)}</h1>${s?`<p class="petit">${s}</p>`:''}</header>`;
+const chemin=d=>`<span class="chemin" aria-hidden="true">${[d.notes.length+d.pistes.length,d.pistes.length,d.v,d.dec].map(x=>`<i class="${x?'ok':''}"></i>`).join('')}</span>`;
+const etatP=y=>[ETATS[y.etat]+(y.etat===3&&y.raison?' : '+y.raison:''),bagage(y)].filter(Boolean).join(', ');
+const rangP=y=>`<button class="piste ${['','','gardee','aband'][y.etat]}" data-a="piste" data-v="${e(y.id)}"><span class="titre ${y.etat===3?'raye':''}">${e(y.t||'Piste sans nom')}</span><span class="info">${e(etatP(y))}</span></button>`;
 const V={
-bureau:()=>`<p class="petit">Tata, essai. Tout reste dans ce téléphone.</p><h1>Mon bureau</h1>
-  ${[...S.sujets].sort((a,b)=>b.urg-a.urg).map(d=>`<button class="rang" data-a="ouvre" data-v="${e(d.id)}">${urgence(d)}<br><strong>${e(d.q)}</strong><br><span class="petit">${d.de?'Version '+d.v0+' de '+e(d.de)+'. ':''}${pl(d.pistes.length,'piste')}, ${pl(d.notes.length,'note')}</span>${d.dec?`<br>Décidé : ${e(titreDec(d))}`:''}</button>`).join('')||'<p>Rien sur le bureau.</p>'}
-  <label class="bouton">Recevoir un fichier Tata<input type="file" id="fichier" accept=".txt,text/plain"></label>
-  <p role="status">${e(msg)}</p>
-  <div class="carte">${champ('Nouveau sujet : la question','nq','',2,140)}${btn('neuf','','Poser sur mon bureau')}</div>`,
-vrac:()=>`${tete(D.q)}<h2>Le vrac</h2>
-  <div class="carte">${champ('Jette ce qui te vient','nv','',3,500)}${btn('jeter','','Ajouter au vrac','fort')}</div>
-  ${[...D.notes].reverse().map(x=>`<div class="carte"><p class="${x.raye?'raye':''}">${e(x.t)}</p>${qui(x)}${x.raye?'':montrer(x)}<div class="actions">${x.raye?'':btn('monte',x.id,'En faire une piste')}${btn('raye',x.id,x.raye?'Remettre':'Rayer')}</div></div>`).join('')}`,
-pistes:()=>{const g=[...new Set(D.pistes.map(y=>y.morceau))];return `${tete(D.q)}${decision()}<h2>Les pistes</h2>
-  ${g.map(m=>(g.length>1||m?`<h2>${e(m||'Sans morceau')}</h2>`:'')+D.pistes.filter(y=>y.morceau===m).map(y=>`<div class="carte"><h2 class="${y.etat===3?'raye':''}">${e(y.t||'Piste sans nom')}</h2><p class="petit">${ETATS[y.etat]}${y.etat===3&&y.raison?' : '+e(y.raison):''}</p>${bagage(y)?`<p class="petit">Bagage : ${bagage(y)}</p>`:''}${qui(y)}${btn('piste',y.id,'Ouvrir la fiche')}${y.etat===2&&!(D.dec&&D.dec.id===y.id)?btn('tranche',y.id,"C'est décidé, on prend celle-ci"):''}${montrer(y)}<label class="case"><input type="checkbox" data-mel="${e(y.id)}" ${mel.includes(y.id)?'checked':''}><span>À mélanger</span></label></div>`).join('')).join('')}
-  <button data-a="mel" ${mel.length===2?'':'disabled'}>Mélanger deux pistes</button>
-  <div class="carte">${champ('Nouvelle piste','np','',0,140)}${btn('plusp','','Ajouter la piste')}</div>`},
-fiche:()=>`${btn('va','pistes','Retour aux pistes','lien')}<h1>Fiche d'une piste</h1>${qui(P)}
+bureau:()=>`<h1>${S.look==='table'?'Sur ma table':'Mon bureau'}</h1><p role="status" ${msg?'':'hidden'}>${e(msg)}</p>
+  <div class="liste">${[...S.sujets].sort((a,b)=>(!!a.dec-!!b.dec)||b.urg-a.urg).map(d=>`<button class="sujet u${d.urg} ${d.dec?'fini':''}" data-a="ouvre" data-v="${e(d.id)}"><span class="pastille">${d.dec?'Décidé':URG[d.urg]}</span><span class="titre">${beau(d.q)}</span><span class="info">${d.dec?e(titreDec(d)):`${d.de?'Version '+d.v0+' de '+e(d.de)+'. ':d.resp?e(d.resp)+'. ':''}${pl(d.pistes.length,'piste')}, ${pl(d.notes.length,'note')}`}</span>${chemin(d)}</button>`).join('')||'<p>Rien ici pour l\'instant. Pose ton premier sujet.</p>'}</div>
+  <fieldset class="etats"><legend>L'habit de Tata</legend>${LOOKS.map(([k,t])=>`<button data-a="look" data-v="${k}" aria-pressed="${S.look===k}">${t}</button>`).join('')}</fieldset>
+  <p class="petit">Essai. Tout reste dans ce téléphone, sauf ce que tu partages.</p>`,
+nouveau:()=>`${tete('Nouveau sujet')}<div class="carte">${champ('La question','nq','',3,140)}${btn('neuf','','Poser sur mon bureau','fort')}</div>`,
+dossier:()=>{const g=[...new Set(D.pistes.map(y=>y.morceau))],n=D.notes;return `${tete(D.q,[URG[D.urg],D.resp&&e(D.resp),D.date&&e(D.date),D.de&&'version de '+e(D.de)].filter(Boolean).join(', '))}${chemin(D)}
+  ${D.dec?`<div class="carte choisie"><p class="petit">Décidé le ${e(D.dec.jour)}${D.dec.par?', par '+e(D.dec.par):''}</p><h2>${e(titreDec(D))}</h2>${D.dec.txt?`<p>${e(D.dec.txt)}</p>`:''}${btn('va','dec','Écrire ou annuler la décision')}</div>`:''}
+  ${D.pistes.length?g.map(m=>`<h2>${e(m||(g.length>1?'Autres pistes':'Les pistes'))}</h2><div class="liste">${D.pistes.filter(y=>y.morceau===m).map(rangP).join('')}</div>`).join(''):'<p>Appuie sur « Noter » pour jeter ta première idée.</p>'}
+  ${D.pistes.length>1?btn('va','melange','Mélanger deux pistes','lien'):''}
+  ${n.length?`<h2>Le vrac</h2><div class="bouts">${[...n].reverse().map(x=>`<button class="bout" data-a="note" data-v="${e(x.id)}"><span class="${x.raye?'raye':''}">${e(x.t)}</span></button>`).join('')}</div>`:''}
+  ${btn('va','sujet','La question, l\'urgence et le QR','lien')}`},
+noter:()=>`${tete('Noter')}<div class="carte">${champ('Jette ce qui te vient','nv',brou,5,500)}<div class="actions">${btn('jeter','','Garder dans le vrac','fort')}${btn('plusp','','En faire une piste')}</div></div>`,
+note:()=>`${tete('Une note')}<div class="carte"><p class="${NT.raye?'raye':''}">${e(NT.t)}</p>${qui(NT)}<div class="actions">${NT.raye?'':btn('monte',NT.id,'En faire une piste','fort')}${btn('raye',NT.id,NT.raye?'Remettre':'Rayer')}</div></div>`,
+fiche:()=>`${tete("Fiche d'une piste")}${qui(P)}
   <div class="carte">${champ("L'idée",'t',P.t,2)}${champ('Le pour','pour',P.pour,3)}${champ('Le contre','contre',P.contre,3)}${champ('Le petit essai','essai',P.essai,3)}${champ('Morceau du projet, si le sujet est gros','morceau',P.morceau)}</div>
-  <div class="carte"><fieldset class="etats"><legend>Où ça en est</legend>${ETATS.map((t,i)=>`<button data-a="etat" data-v="${i}" aria-pressed="${P.etat===i}">${t}</button>`).join('')}</fieldset>${P.etat===3?champ('Pourquoi on abandonne','raison',P.raison,2):''}</div>${bag(P)}`,
-montrer:()=>{const [n,p]=choisis(),l=[...p,...n],dc=D.dec&&D.dec.montre;return `${tete('À montrer')}
-  ${l.length||dc?`<div class="carte">${champ('Mon prénom, écrit sur le fichier','moi',S.moi,0,40)}</div><h2>L'étiquette du fichier</h2><div id="etiq">${etiquette()}</div>
-  <h2>Ce qui part</h2>${dc?`<div class="carte choisie"><p class="petit">La décision</p><p>${e(titreDec(D))}</p>${D.dec.txt?`<p>${e(D.dec.txt)}</p>`:''}${montrer({id:'dec',montre:true})}</div>`:''}${l.map(x=>`<div class="carte"><p>${e(x.t)}</p>${x.photos&&bagage(x)?`<p class="petit">Avec : ${bagage(x)}</p>`:''}${montrer(x)}</div>`).join('')}
-  ${btn('partage','','Partager le fichier','fort')}`:`<p>Rien à montrer pour l'instant. Coche « À montrer » dans le vrac ou les pistes.</p>${btn('va','pistes','Aller aux pistes')}`}
-  <p role="status">${e(msg)}</p><p class="petit">Le reste de ton bureau ne part pas.</p>`},
-sujet:()=>`${tete(D.q)}<div class="carte"><div class="qr">${qr()}</div><p class="petit">Ce QR contient le sujet en texte. Il marche sans internet.</p></div>
+  <div class="carte"><fieldset class="etats"><legend>Où ça en est</legend>${ETATS.map((t,i)=>`<button data-a="etat" data-v="${i}" aria-pressed="${P.etat===i}">${t}</button>`).join('')}</fieldset>${P.etat===3?champ('Pourquoi on abandonne','raison',P.raison,2):''}${P.etat===2&&!(D.dec&&D.dec.id===P.id)?btn('tranche',P.id,"C'est décidé, on prend celle-ci",'fort'):''}</div>${bag(P)}`,
+dec:()=>{const x=D.dec,y=D.pistes.find(z=>z.id===x.id);return `${tete('La décision',e(x.jour)+(x.par?', par '+e(x.par)+(x.moi?', retouchée par toi':''):''))}<div class="carte"><h2>${e(titreDec(D))}</h2>${y&&y.etat!==2?'<p class="alerte">Attention : cette piste n\'est plus « gardée ».</p>':''}${champ('Ce qui est décidé, en une phrase','dectxt',x.txt,3,200)}${btn('otedec','','Annuler la décision')}</div>`},
+melange:()=>`${tete('Mélanger deux pistes','Les deux premières restent. Une troisième naît.')}<div class="carte">${D.pistes.map(y=>`<label class="case"><input type="checkbox" data-mel="${e(y.id)}" ${mel.includes(y.id)?'checked':''}><span>${e(y.t)}</span></label>`).join('')}<button class="fort" data-a="mel" ${mel.length===2?'':'disabled'}>Mélanger</button></div>`,
+montrer:()=>{const [n,p]=choisis(),dc=D.dec&&D.dec.montre,coche=(id,on,t,s)=>`<label class="case"><input type="checkbox" data-montre="${e(id)}" ${on?'checked':''}><span>${e(t)}${s?`<br><span class="petit">${e(s)}</span>`:''}</span></label>`,nn=D.notes.filter(x=>!x.raye);
+  return `${tete('Montrer','Coche ce qui part. Le reste ne quitte pas ton téléphone.')}
+  ${D.dec||D.pistes.length||nn.length?`<div class="carte">${D.dec?coche('dec',dc,titreDec(D),'La décision'):''}${D.pistes.map(y=>coche(y.id,y.montre,y.t,etatP(y))).join('')}${nn.map(x=>coche(x.id,x.montre,x.t,'Note du vrac')).join('')}</div>`:"<p>Rien à montrer pour l'instant.</p>"}
+  ${n.length||p.length||dc?`<div class="carte">${champ('Mon prénom, écrit sur le fichier','moi',S.moi,0,40)}</div><h2>L'étiquette du fichier</h2><div id="etiq">${etiquette()}</div>${btn('partage','','Partager le fichier','fort')}`:''}<p role="status">${e(msg)}</p>`},
+sujet:()=>`${tete('La question')}<div class="carte"><h2 id="q">${e(D.q)}</h2><div class="qr">${qr()}</div><p class="petit">Ce QR contient le sujet en texte. Il marche sans internet.</p></div>
   ${D.cree?`<div class="carte">${champ('La question','q',D.q,2,140)}${champ('Responsable','resp',D.resp,0,40)}${champ('Ouverture','date',D.date)}
   <fieldset class="etats"><legend>Urgence</legend>${URG.map((t,i)=>`<button data-a="urg" data-v="${i}" aria-pressed="${D.urg===i}">${t}</button>`).join('')}</fieldset></div>`
   :`<div class="carte"><p>${D.resp?'Responsable : '+e(D.resp)+'<br>':''}${D.date?'Ouverture : '+e(D.date)+'<br>':''}Urgence : ${URG[D.urg]}${D.resp?', mise par '+e(D.resp):''}</p></div>`}
   ${D.demo?btn('va','reunion','Aller à la réunion (exemple)'):''}${btn('enleve','','Enlever ce sujet de mon bureau','lien')}`,
-reunion:()=>{const l=idees();return `${btn('va','sujet','Retour au sujet','lien')}`+(D.ouvert?`<h1>${l.length} idées, ouvertes ensemble</h1>`+l.map(x=>{const c=D.choix===x[1];return `<div class="carte ${c?'choisie':''}"><p class="petit">${e(x[0])}</p><h2>${e(x[1])}</h2>${c?"<p>Le groupe l'a choisie.</p>":btn('choix',x[1],'On a choisi celle-ci')}</div>`}).join('')
-  :`<h1>Ma phrase</h1><div class="carte">${champ('Mon idée, en une phrase','phrase',D.phrase,3,140)}<p>Signé <strong>${e(D.pseudo)}</strong> <span class="petit">(pseudo tiré au sort)</span></p><label class="case"><input type="checkbox" data-b ${D.bagage?'checked':''}><span>J'ai du bagage. Je le sors si l'idée est choisie.</span></label></div>
-  ${btn('ouvrir','','Tout ouvrir','fort')}<p class="petit">Cinq phrases sont des exemples. Ramasser celles des autres n'existe pas encore.</p>`)}
+reunion:()=>{const l=idees();return D.ouvert?`${tete(l.length+' idées, ouvertes ensemble')}`+l.map(x=>{const c=D.choix===x[1];return `<div class="carte ${c?'choisie':''}"><p class="petit">${e(x[0])}</p><h2>${e(x[1])}</h2>${c?"<p>Le groupe l'a choisie.</p>":btn('choix',x[1],'On a choisi celle-ci')}</div>`}).join('')
+  :`${tete('Ma phrase')}<div class="carte">${champ('Mon idée, en une phrase','phrase',D.phrase,3,140)}<p>Signé <strong>${e(D.pseudo)}</strong> <span class="petit">(pseudo tiré au sort)</span></p><label class="case"><input type="checkbox" data-b ${D.bagage?'checked':''}><span>J'ai du bagage. Je le sors si l'idée est choisie.</span></label></div>
+  ${btn('ouvrir','','Tout ouvrir','fort')}<p class="petit">Cinq phrases sont des exemples. Ramasser celles des autres n'existe pas encore.</p>`}
 };
+/* le bouton retour du telephone remonte d'une page au lieu de quitter Tata */
+let garde=false;
 function voir(haut){
-  app.innerHTML=V[page]();barre.hidden=page==='bureau';
-  const ici={fiche:'pistes',reunion:'sujet'}[page]||page;
-  document.getElementById('nav').innerHTML=[['vrac','Vrac'],['pistes','Pistes'],['montrer','À montrer'],['sujet','Le sujet']].map(([k,t])=>`<button data-a="va" data-v="${k}" ${k===ici?'aria-current="page"':''}>${t}</button>`).join('');
+  const h=document.documentElement;h.dataset.look=S.look;h.dataset.page=page;h.dataset.u=D?D.urg:'';
+  app.innerHTML=V[page]();
+  document.getElementById('nav').innerHTML=page==='bureau'?btn('va','nouveau','Nouveau sujet','fort')+'<label class="bouton">Recevoir<input type="file" id="fichier" accept=".txt,text/plain"></label>'
+    :page==='dossier'?btn('va','noter','Noter','fort')+btn('va','montrer','Montrer'):'';
+  barre.hidden=page!=='bureau'&&page!=='dossier';
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(h).getPropertyValue('--barre').trim();
+  if(page!=='bureau'&&!garde){history.pushState({tata:1},'');garde=true}
   if(haut)scrollTo(0,0);
 }
+function remonter(){page=PARENT[page]||'bureau';msg='';if(page==='bureau')D=null;voir(1)}
+addEventListener('popstate',()=>{garde=false;if(page!=='bureau')remonter()});
 const lire=c=>app.querySelector(`[data-c="${c}"]`).value.trim();
 const neuve=c=>app.querySelector(`[data-n="${c}"]`).value.trim();
 const trouve=id=>D.notes.find(x=>x.id===id)||D.pistes.find(x=>x.id===id);
@@ -200,18 +275,21 @@ async function recevoir(t){
   if(s(o.choix)){const y=d.pistes.find(z=>z.id===o.choixId)||d.pistes.find(z=>z.t===o.choix);d.dec={id:y?y.id:'',titre:s(o.choix),txt:s(o.choixTxt,200),jour:s(o.choixJour,60),par:s(o.choixPar,40)||d.de,moi:false,montre:false}}
   S.sujets.push(d);msg=`Reçu de ${d.de}. `+(deja?"Tu avais déjà ce sujet : les deux versions sont côte à côte, rien n'est écrasé.":"C'est ta copie, tu peux la retravailler.")}
 const A={
-  va(v){page=v;msg='';if(v==='bureau')D=null;voir(1)},
-  ouvre(v){D=S.sujets.find(d=>d.id===v);mel=[];page='vrac';msg='';voir(1)},
-  neuf(){const t=lire('nq');if(t){D=sujet(t);S.sujets.push(D);mel=[];page='sujet';msg='';voir(1)}},
-  jeter(){const t=lire('nv');if(t){D.notes.push(note(t));voir();app.querySelector('[data-c=nv]').focus()}},
+  va(v){page=v;msg='';if(v==='melange')mel=[];voir(1)},
+  retour(){remonter()},
+  look(v){S.look=v;voir();app.querySelector(`[data-a=look][data-v="${v}"]`).focus()},
+  ouvre(v){D=S.sujets.find(d=>d.id===v);page='dossier';msg='';voir(1)},
+  neuf(){const t=lire('nq');if(t){D=sujet(t);S.sujets.push(D);page='sujet';msg='';voir(1)}},
+  jeter(){const t=lire('nv');if(t){D.notes.push(note(t));brou='';page='dossier';voir(1)}},
+  note(v){NT=trouve(v);page='note';voir(1)},
   raye(v){const x=trouve(v);x.raye=!x.raye;if(x.raye)x.montre=false;voir()},
   monte(v){const x=trouve(v),y=piste(x.t,{par:x.par,ret:x.ret,moi:!!x.par,montre:x.montre});D.notes=D.notes.filter(z=>z!==x);D.pistes.push(y);fiche(y)},
   piste(v){fiche(trouve(v))},
   etat(v){P.etat=+v;touche();voir();app.querySelector(`[data-a=etat][data-v="${v}"]`).focus()},
   urg(v){D.urg=+v;voir();app.querySelector(`[data-a=urg][data-v="${v}"]`).focus()},
-  tranche(v){if(D.dec&&!confirm('Remplacer la décision déjà prise ?'))return;D.dec={id:v,titre:trouve(v).t,txt:'',jour:jour(),par:'',moi:false,montre:false};voir(1)},
-  otedec(){if(confirm('Annuler la décision ? Les pistes restent.')){D.dec=null;voir(1)}},
-  plusp(){const t=lire('np');if(t){const y=piste(t);D.pistes.push(y);fiche(y)}},
+  tranche(v){if(D.dec&&!confirm('Remplacer la décision déjà prise ?'))return;D.dec={id:v,titre:trouve(v).t,txt:'',jour:jour(),par:'',moi:false,montre:false};page='dec';voir(1)},
+  otedec(){if(confirm('Annuler la décision ? Les pistes restent.')){D.dec=null;page='dossier';voir(1)}},
+  plusp(){const t=lire('nv');if(t){brou='';const y=piste(t);D.pistes.push(y);fiche(y)}},
   mel(){const [a,b]=mel.map(trouve),j=k=>[a[k],b[k]].filter(Boolean).join(' ');const y=piste(a.t+' + '+b.t,{pour:j('pour'),contre:j('contre'),morceau:a.morceau===b.morceau?a.morceau:'',chiffres:[...a.chiffres,...b.chiffres].map(x=>({...x})),etapes:[...a.etapes,...b.etapes].map(x=>({...x})),photos:[...a.photos,...b.photos].map(x=>({...x}))});D.pistes.push(y);mel=[];fiche(y)},
   chiffre(v){const q=neuve('quoi'),b=neuve('nb').replace(/[\s\u00a0\u202f€]/g,'').replace(',','.'),n=Number(b);
     if(!q||!/^\d+(\.\d+)?$/.test(b)){msg='Il faut un nom et un nombre, par exemple 40 ou 12,50.';app.querySelector('[role=status]').textContent=msg;return}
@@ -233,15 +311,16 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
 app.addEventListener('toggle',ev=>{const k=ev.target.dataset.pli;if(k)ev.target.open?plis.add(k):plis.delete(k)},true);
 app.addEventListener('change',async ev=>{const t=ev.target;if(t.id!=='photo'||!t.files[0])return;const y=P;msg='';
   try{const img=await reduire(t.files[0]),id=code();y.photos.push({id,leg:''});if(y.par)y.moi=true;try{await range(id,img)}catch(x){msg="Photo ajoutée, mais ce téléphone n'a pas pu la garder pour la prochaine fois."}garder()}catch(x){msg="Cette photo n'a pas pu être lue."}voir()});
-app.addEventListener('change',async ev=>{const t=ev.target;if(t.id!=='fichier'||!t.files[0])return;
+document.addEventListener('change',async ev=>{const t=ev.target;if(t.id!=='fichier'||!t.files[0])return;
   try{if(t.files[0].size>4e7)throw 0;await recevoir(await t.files[0].text());garder()}catch(x){msg="Ce fichier ne vient pas de Tata, ou il est abîmé."}voir()});
 app.addEventListener('input',ev=>{const t=ev.target,c=t.dataset.c;if(t.type==='file'||t.dataset.n)return;
   if('b' in t.dataset)D.bagage=t.checked;
-  else if(t.dataset.montre){(t.dataset.montre==='dec'?D.dec:trouve(t.dataset.montre)).montre=t.checked;if(page==='montrer')voir()}
+  else if(t.dataset.montre){(t.dataset.montre==='dec'?D.dec:trouve(t.dataset.montre)).montre=t.checked;if(page==='montrer'){voir();app.querySelector(`[data-montre="${t.dataset.montre}"]`).focus()}}
   else if(t.dataset.mel){mel=t.checked?[...mel,t.dataset.mel]:mel.filter(x=>x!==t.dataset.mel);app.querySelector('[data-a=mel]').disabled=mel.length!==2}
   else if(t.dataset.leg){P.photos.find(x=>x.id===t.dataset.leg).leg=t.value;touche()}
   else if(c==='moi'){S.moi=t.value;document.getElementById('etiq').innerHTML=etiquette()}
-  else if(page==='sujet'){D[c]=t.value;app.querySelector('.qr').innerHTML=qr();if(c==='q')app.querySelector('h1').textContent=t.value}
+  else if(page==='sujet'){D[c]=t.value;app.querySelector('.qr').innerHTML=qr();if(c==='q')document.getElementById('q').textContent=t.value}
+  else if(c==='nv')brou=t.value;
   else if(c==='dectxt'){D.dec.txt=t.value;if(D.dec.par)D.dec.moi=true}
   else if(c==='phrase')D.phrase=t.value;
   else if(page==='fiche'){P[c]=t.value;touche()}
