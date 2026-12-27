@@ -33,6 +33,15 @@ button:disabled{border-color:var(--trait);color:var(--doux);cursor:default}
 .case{flex-direction:row;align-items:center;gap:10px;font-weight:400;min-height:44px}
 .case input{width:22px;height:22px;margin:0;accent-color:var(--encre);flex-shrink:0}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom)}
+.pastille{display:inline-block;font-size:15px;font-weight:600;padding:4px 12px;border-radius:99px;border:2px solid var(--encre);background:#fff;color:var(--encre)}
+.u1{background:var(--or)}.u2{background:#A3231B;border-color:#A3231B;color:#fff}
+.raye{text-decoration:line-through;color:var(--doux)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{font-size:15px;min-height:44px;padding:8px 12px}
+.etiquette{border:2px dashed var(--encre)}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+label.bouton{display:flex;align-items:center;justify-content:center;font-size:17px;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--encre);background:#fff;cursor:pointer;text-align:center}
+label.bouton:focus-within{outline:3px solid #1F6FD1;outline-offset:2px}
+nav[hidden]{display:none}
 nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 nav button{border:0;border-radius:0;min-height:64px;padding:4px;font-size:15px;font-weight:500;color:var(--doux)}
 nav button[aria-current]{color:var(--encre);font-weight:700;box-shadow:inset 0 4px 0 var(--or)}
@@ -44,95 +53,142 @@ nav button[aria-current]{color:var(--encre);font-weight:700;box-shadow:inset 0 4
 <script src="qrcode.js"></script>
 <script>
 'use strict';
-/* Tata, essai : tout reste dans ce telephone. Le ramassage par scan n'existe pas encore. */
-const CLE='tata-essai-1';
+/* Tata, essai : un bureau par sujet (vrac, pistes, a montrer). Tout reste dans ce telephone, sauf le fichier que l'on partage. */
+const CLE='tata-bureau-1',MARQUE='=== POUR TATA, NE PAS MODIFIER ===';
 const PSEUDOS=['Théière','Galet','Plume','Bouton','Parapluie','Tabouret','Citron'];
-const ETATS=['à explorer','en essai','gardée','abandonnée'];
-const hasard=n=>Math.floor(Math.random()*n);
-const neuf=()=>({
-  q:'Comment utiliser AMUDDU sans savoir lire ?',date:'Samedi 9 janvier, 18 h',resp:'Julie',
-  phrase:'',pseudo:PSEUDOS[hasard(PSEUDOS.length)],bagage:false,place:hasard(6),ouvert:false,choix:null,n:10,
-  morceaux:[
-    {nom:"Comprendre l'écran",pilote:'',regle:'Hors ligne, et léger',pistes:[
-      {id:1,t:'Des images à la place des mots',pour:'On comprend sans lire.',contre:'Une image peut avoir un autre sens ailleurs.',essai:"Montrer dix images à trois personnes et demander ce qu'elles voient.",etat:0,raison:''}]},
-    {nom:'Entendre',pilote:'',regle:'Hors ligne, et léger',pistes:[
-      {id:2,t:'La voix du téléphone',pour:'Elle ne pèse presque rien.',contre:"Elle change d'un téléphone à l'autre.",essai:'Écouter cinq phrases sur deux téléphones, réseau coupé.',etat:0,raison:''},
-      {id:3,t:'Des voix enregistrées',pour:'Une vraie personne, dans sa langue.',contre:"C'est plus lourd, et il faut refaire si le texte change.",essai:'Enregistrer les cinq mêmes phrases et regarder le poids.',etat:0,raison:''}]},
-    {nom:'Appuyer',pilote:'',regle:'Hors ligne, et léger',pistes:[
-      {id:4,t:'Trois gros boutons par page',pour:'On se trompe moins.',contre:'Il faut plus de pages.',essai:"Regarder quelqu'un chercher « j'ai mal » sans l'aider.",etat:0,raison:''}]}
-  ]});
+const ETATS=['à explorer','en essai','gardée','abandonnée'],URG=['Pas pressé','Bientôt','Urgent'];
 const AUTRES=[['Nuage',"Une voix qui lit l'écran."],['Lanterne','Des images à la place des mots.'],['Moulin','Trois gros boutons par page, pas plus.'],['Cerise',"Un proche règle l'appli une bonne fois."],['Bougie','Une couleur pour chaque besoin.']];
+const hasard=n=>Math.floor(Math.random()*n);
+const code=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const note=(t,o)=>({id:code(),t,par:'',ret:[],moi:false,raye:false,montre:false,...o});
+const piste=(t,o)=>({...note(t),pour:'',contre:'',essai:'',etat:0,raison:'',morceau:'',...o});
+const sujet=(q,o)=>({id:code(),sid:code(),q,urg:0,resp:'',date:'',cree:true,de:'',v:0,notes:[],pistes:[],demo:false,...o});
+const exemple=()=>sujet('Comment utiliser AMUDDU sans savoir lire ?',{demo:true,sid:'exemple-amuddu',cree:false,urg:1,resp:'Julie',date:'Samedi 9 janvier, 18 h',phrase:'',pseudo:PSEUDOS[hasard(PSEUDOS.length)],bagage:false,place:hasard(6),ouvert:false,choix:null,
+  notes:[note("Demander à quelqu'un qui ne lit pas ce qui le bloque en premier."),note('Et si on se trompe de bouton, comment revenir ?')],
+  pistes:[
+    piste('Des images à la place des mots',{morceau:"Comprendre l'écran",pour:'On comprend sans lire.',contre:'Une image peut avoir un autre sens ailleurs.',essai:"Montrer dix images à trois personnes et demander ce qu'elles voient."}),
+    piste('La voix du téléphone',{morceau:'Entendre',pour:'Elle ne pèse presque rien.',contre:"Elle change d'un téléphone à l'autre.",essai:'Écouter cinq phrases sur deux téléphones, réseau coupé.'}),
+    piste('Des voix enregistrées',{morceau:'Entendre',pour:'Une vraie personne, dans sa langue.',contre:"C'est plus lourd, et il faut refaire si le texte change.",essai:'Enregistrer les cinq mêmes phrases et regarder le poids.'})]});
+/* reprend ce qui avait ete ecrit dans le premier essai */
+function depart(){const d=exemple();try{const a=JSON.parse(localStorage.getItem('tata-essai-1'));if(a&&a.morceaux){
+  Object.assign(d,{q:a.q,date:a.date,resp:a.resp,phrase:a.phrase,pseudo:a.pseudo,bagage:a.bagage,place:a.place,ouvert:a.ouvert,choix:a.choix});
+  d.pistes=a.morceaux.flatMap(m=>m.pistes.map(y=>piste(y.t,{pour:y.pour,contre:y.contre,essai:y.essai,etat:y.etat,raison:y.raison,morceau:m.nom})))}}catch(e){}
+  return {moi:'',sujets:[d]}}
 let S;try{S=JSON.parse(localStorage.getItem(CLE))}catch(e){}
-if(!S||!S.morceaux)S=neuf();
-const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
-let page='question',m=null,p=null,mel=[],msg='';
-const app=document.getElementById('app');
+if(!S||!Array.isArray(S.sujets))S=depart();
+const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){msg="Ce téléphone n'a pas pu enregistrer."}};
+let page='bureau',D=null,P=null,mel=[],msg='';
+const app=document.getElementById('app'),barre=document.querySelector('nav');
 const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const champ=(lib,ch,val,lignes,max)=>`<label>${lib}${lignes?`<textarea data-c="${ch}" rows="${lignes}" maxlength="${max||200}">${e(val)}</textarea>`:`<input type="text" data-c="${ch}" maxlength="${max||60}" value="${e(val)}">`}</label>`;
-const idees=()=>{const l=AUTRES.map(x=>x.slice());if(S.phrase.trim())l.splice(S.place,0,[S.pseudo,S.phrase.trim()]);return l};
-const texteQR=()=>`${S.q}\nOuverture : ${S.date}\nResponsable : ${S.resp}\nRien de privé ici. On peut parfois deviner qui écrit.`;
-function qr(){const q=qrcode(0,'L');q.addData(unescape(encodeURIComponent(texteQR())),'Byte');q.make();return q.createSvgTag({cellSize:4,margin:16,scalable:true,alt:'QR code de la question'})}
+const champ=(lib,ch,val,lignes,max)=>`<label>${lib}${lignes?`<textarea data-c="${ch}" rows="${lignes}" maxlength="${max||300}">${e(val)}</textarea>`:`<input type="text" data-c="${ch}" maxlength="${max||60}" value="${e(val)}">`}</label>`;
+const btn=(a,v,t,k)=>`<button data-a="${a}" data-v="${e(v)}" class="${k||''}">${t}</button>`;
+const urgence=d=>`<span class="pastille u${d.urg}">${URG[d.urg]}</span>`;
+const pl=(n,m)=>n+' '+m+(n>1?'s':'');
+const qui=x=>{const r=[];if(x.par)r.push('vient de '+x.par);else if(!D.cree&&!D.demo)r.push('ajouté par toi');
+  const t=[...x.ret,...(x.moi?['toi']:[])];if(t.length)r.push('retravaillé par '+t.join(', '));return r.length?`<p class="petit">${e(r.join(', '))}</p>`:''};
+const montrer=x=>`<label class="case"><input type="checkbox" data-montre="${e(x.id)}" ${x.montre?'checked':''}><span>À montrer</span></label>`;
+const choisis=()=>[D.notes.filter(x=>x.montre&&!x.raye),D.pistes.filter(x=>x.montre)];
+const jour=()=>new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const texteQR=()=>`${D.q}\nUrgence : ${URG[D.urg]}${D.date?'\nOuverture : '+D.date:''}${D.resp?'\nResponsable : '+D.resp:''}\nRien de privé ici. On peut parfois deviner qui écrit.`;
+function qr(){const q=qrcode(0,'L');q.addData(unescape(encodeURIComponent(texteQR())),'Byte');q.make();return q.createSvgTag({cellSize:4,margin:16,scalable:true,alt:'QR code du sujet'})}
+const tete=t=>`${btn('va','bureau','Retour au bureau','lien')}<div>${urgence(D)}</div><h1>${e(t)}</h1>`;
+const idees=()=>{const l=AUTRES.map(x=>x.slice());if(D.phrase.trim())l.splice(D.place,0,[D.pseudo,D.phrase.trim()]);return l};
+const etiquette=()=>{const [n,p]=choisis();return `<div class="carte etiquette"><div>${urgence(D)}</div><h2>${e(D.q)}</h2>
+  <p>${D.resp?'Responsable : '+e(D.resp)+'<br>':''}Partagé par : ${e(S.moi||'ton prénom')}<br>Le ${jour()}, version ${D.v+1}<br>Dedans : ${pl(p.length,'piste')}, ${pl(n.length,'note')}</p></div>`};
 const V={
-question:()=>`<p class="petit">Tata, premier essai. Tout reste dans ce téléphone.</p>
-  <h1>${e(S.q)}</h1>
-  <div class="carte"><div class="qr">${qr()}</div><p class="petit">Ce QR contient la question en texte. Il marche sans internet.</p></div>
-  <div class="carte">${champ('La question','q',S.q,2,120)}${champ('Ouverture','date',S.date)}${champ('Responsable, à qui parler en cas de souci','resp',S.resp)}</div>
-  <button class="lien" data-a="zero">Tout remettre à zéro</button>`,
-phrase:()=>`<p class="petit">${e(S.q)}</p><h1>Ma phrase</h1>
-  <div class="carte">${champ('Mon idée, en une phrase','phrase',S.phrase,4,140)}<p>Signé <strong>${e(S.pseudo)}</strong> <span class="petit">(pseudo tiré au sort)</span></p>
-  <label class="case"><input type="checkbox" data-b ${S.bagage?'checked':''}><span>J'ai du bagage : argent, contacts, dessin. Je le sors si l'idée est choisie.</span></label></div>
-  <p class="petit">Ta phrase est gardée toute seule. Le sujet peut parfois laisser deviner qui écrit.</p>
-  <button class="fort" data-a="va" data-v="idees">Voir les idées</button>`,
-idees:()=>{const l=idees();return `<p class="petit">${e(S.q)}</p>`+(S.ouvert?
-  `<h1>${l.length} idées, ouvertes ensemble</h1>`+l.map(x=>{const c=S.choix===x[1];return `<div class="carte ${c?'choisie':''}"><p class="petit">${e(x[0])}</p><h2>${e(x[1])}</h2>${c?`<p>Le groupe l'a choisie.</p><button class="fort" data-a="va" data-v="projet">Travailler cette idée</button>`:`<button data-a="choix" data-v="${e(x[1])}">On a choisi celle-ci</button>`}</div>`}).join('')
-  :`<h1>${l.length} phrases reçues</h1><div class="carte"><p>Elles sont fermées. Personne ne les voit avant l'ouverture.</p><button class="fort" data-a="ouvrir">Tout ouvrir</button></div><p class="petit">Dans cet essai, cinq phrases sont des exemples. Ramasser celles des autres téléphones n'existe pas encore.</p>`)},
-projet:()=>`<p class="petit">${e(S.q)}</p><h1>${S.choix?e(S.choix):'Le projet'}</h1>
-  ${S.choix?'':"<p>Aucune idée choisie pour l'instant. Tu peux déjà regarder les morceaux.</p>"}
-  <h2>Les morceaux</h2>${S.morceaux.map((x,i)=>`<button class="rang" data-a="morceau" data-v="${i}"><strong>${e(x.nom)}</strong><br><span class="petit">${x.pistes.length} piste${x.pistes.length>1?'s':''}${x.pilote?', pilote : '+e(x.pilote):''}</span></button>`).join('')}
-  <div class="carte">${champ('Nouveau morceau','nm','')}<button data-a="plusm">Ajouter le morceau</button></div>
-  <button class="fort" data-a="partage">Partager le projet en texte</button><p role="status">${e(msg)}</p>`,
-morceau:()=>{const x=S.morceaux[m];return `<button class="lien" data-a="va" data-v="projet">Retour aux morceaux</button><h1>${e(x.nom)}</h1>
-  <div class="carte">${champ('Pilote','pilote',x.pilote)}${champ('Obligatoire','regle',x.regle)}</div>
-  <h2>Les pistes</h2>${x.pistes.map((y,i)=>`<div class="carte"><h2>${e(y.t||'Piste sans nom')}</h2><p class="petit">${ETATS[y.etat]}${y.etat===3&&y.raison?' : '+e(y.raison):''}</p><button data-a="piste" data-v="${i}">Ouvrir la fiche</button><label class="case"><input type="checkbox" data-m="${y.id}" ${mel.includes(y.id)?'checked':''}><span>À mélanger</span></label></div>`).join('')}
+bureau:()=>`<p class="petit">Tata, essai. Tout reste dans ce téléphone.</p><h1>Mon bureau</h1>
+  ${[...S.sujets].sort((a,b)=>b.urg-a.urg).map(d=>`<button class="rang" data-a="ouvre" data-v="${e(d.id)}">${urgence(d)}<br><strong>${e(d.q)}</strong><br><span class="petit">${d.de?'Version '+d.v0+' de '+e(d.de)+'. ':''}${pl(d.pistes.length,'piste')}, ${pl(d.notes.length,'note')}</span></button>`).join('')||'<p>Rien sur le bureau.</p>'}
+  <label class="bouton">Recevoir un fichier Tata<input type="file" id="fichier" accept=".txt,text/plain"></label>
+  <p role="status">${e(msg)}</p>
+  <div class="carte">${champ('Nouveau sujet : la question','nq','',2,140)}${btn('neuf','','Poser sur mon bureau')}</div>`,
+vrac:()=>`${tete(D.q)}<h2>Le vrac</h2>
+  <div class="carte">${champ('Jette ce qui te vient','nv','',3,500)}${btn('jeter','','Ajouter au vrac','fort')}</div>
+  ${[...D.notes].reverse().map(x=>`<div class="carte"><p class="${x.raye?'raye':''}">${e(x.t)}</p>${qui(x)}${x.raye?'':montrer(x)}<div class="actions">${x.raye?'':btn('monte',x.id,'En faire une piste')}${btn('raye',x.id,x.raye?'Remettre':'Rayer')}</div></div>`).join('')}`,
+pistes:()=>{const g=[...new Set(D.pistes.map(y=>y.morceau))];return `${tete(D.q)}<h2>Les pistes</h2>
+  ${g.map(m=>(g.length>1||m?`<h2>${e(m||'Sans morceau')}</h2>`:'')+D.pistes.filter(y=>y.morceau===m).map(y=>`<div class="carte"><h2 class="${y.etat===3?'raye':''}">${e(y.t||'Piste sans nom')}</h2><p class="petit">${ETATS[y.etat]}${y.etat===3&&y.raison?' : '+e(y.raison):''}</p>${qui(y)}${btn('piste',y.id,'Ouvrir la fiche')}${montrer(y)}<label class="case"><input type="checkbox" data-mel="${e(y.id)}" ${mel.includes(y.id)?'checked':''}><span>À mélanger</span></label></div>`).join('')).join('')}
   <button data-a="mel" ${mel.length===2?'':'disabled'}>Mélanger deux pistes</button>
-  <div class="carte">${champ('Nouvelle piste','np','')}<button data-a="plusp">Ajouter la piste</button></div>`},
-piste:()=>{const y=S.morceaux[m].pistes[p];return `<button class="lien" data-a="morceau" data-v="${m}">Retour à « ${e(S.morceaux[m].nom)} »</button><h1>Fiche d'une piste</h1>
-  <div class="carte">${champ("L'idée",'t',y.t,2)}${champ('Le pour','pour',y.pour,3)}${champ('Le contre','contre',y.contre,3)}${champ('Le petit essai','essai',y.essai,3)}</div>
-  <div class="carte"><fieldset class="etats"><legend>Où ça en est</legend>${ETATS.map((t,i)=>`<button data-a="etat" data-v="${i}" aria-pressed="${y.etat===i}">${t}</button>`).join('')}</fieldset>${y.etat===3?champ('Pourquoi on abandonne','raison',y.raison,2):''}</div>`}
+  <div class="carte">${champ('Nouvelle piste','np','',0,140)}${btn('plusp','','Ajouter la piste')}</div>`},
+fiche:()=>`${btn('va','pistes','Retour aux pistes','lien')}<h1>Fiche d'une piste</h1>${qui(P)}
+  <div class="carte">${champ("L'idée",'t',P.t,2)}${champ('Le pour','pour',P.pour,3)}${champ('Le contre','contre',P.contre,3)}${champ('Le petit essai','essai',P.essai,3)}${champ('Morceau du projet, si le sujet est gros','morceau',P.morceau)}</div>
+  <div class="carte"><fieldset class="etats"><legend>Où ça en est</legend>${ETATS.map((t,i)=>`<button data-a="etat" data-v="${i}" aria-pressed="${P.etat===i}">${t}</button>`).join('')}</fieldset>${P.etat===3?champ('Pourquoi on abandonne','raison',P.raison,2):''}</div>`,
+montrer:()=>{const [n,p]=choisis(),l=[...p,...n];return `${tete('À montrer')}
+  ${l.length?`<div class="carte">${champ('Mon prénom, écrit sur le fichier','moi',S.moi,0,40)}</div><h2>L'étiquette du fichier</h2><div id="etiq">${etiquette()}</div>
+  <h2>Ce qui part</h2>${l.map(x=>`<div class="carte"><p>${e(x.t)}</p>${montrer(x)}</div>`).join('')}
+  ${btn('partage','','Partager le fichier','fort')}`:`<p>Rien à montrer pour l'instant. Coche « À montrer » dans le vrac ou les pistes.</p>${btn('va','pistes','Aller aux pistes')}`}
+  <p role="status">${e(msg)}</p><p class="petit">Le reste de ton bureau ne part pas.</p>`},
+sujet:()=>`${tete(D.q)}<div class="carte"><div class="qr">${qr()}</div><p class="petit">Ce QR contient le sujet en texte. Il marche sans internet.</p></div>
+  ${D.cree?`<div class="carte">${champ('La question','q',D.q,2,140)}${champ('Responsable','resp',D.resp,0,40)}${champ('Ouverture','date',D.date)}
+  <fieldset class="etats"><legend>Urgence</legend>${URG.map((t,i)=>`<button data-a="urg" data-v="${i}" aria-pressed="${D.urg===i}">${t}</button>`).join('')}</fieldset></div>`
+  :`<div class="carte"><p>${D.resp?'Responsable : '+e(D.resp)+'<br>':''}${D.date?'Ouverture : '+e(D.date)+'<br>':''}Urgence : ${URG[D.urg]}${D.resp?', mise par '+e(D.resp):''}</p></div>`}
+  ${D.demo?btn('va','reunion','Aller à la réunion (exemple)'):''}${btn('enleve','','Enlever ce sujet de mon bureau','lien')}`,
+reunion:()=>{const l=idees();return `${btn('va','sujet','Retour au sujet','lien')}`+(D.ouvert?`<h1>${l.length} idées, ouvertes ensemble</h1>`+l.map(x=>{const c=D.choix===x[1];return `<div class="carte ${c?'choisie':''}"><p class="petit">${e(x[0])}</p><h2>${e(x[1])}</h2>${c?"<p>Le groupe l'a choisie.</p>":btn('choix',x[1],'On a choisi celle-ci')}</div>`}).join('')
+  :`<h1>Ma phrase</h1><div class="carte">${champ('Mon idée, en une phrase','phrase',D.phrase,3,140)}<p>Signé <strong>${e(D.pseudo)}</strong> <span class="petit">(pseudo tiré au sort)</span></p><label class="case"><input type="checkbox" data-b ${D.bagage?'checked':''}><span>J'ai du bagage. Je le sors si l'idée est choisie.</span></label></div>
+  ${btn('ouvrir','','Tout ouvrir','fort')}<p class="petit">Cinq phrases sont des exemples. Ramasser celles des autres n'existe pas encore.</p>`)}
 };
 function voir(haut){
-  app.innerHTML=V[page]();
-  const ici={morceau:'projet',piste:'projet'}[page]||page;
-  document.getElementById('nav').innerHTML=[['question','Question'],['phrase','Ma phrase'],['idees','Idées'],['projet','Projet']].map(([k,t])=>`<button data-a="va" data-v="${k}" ${k===ici?'aria-current="page"':''}>${t}</button>`).join('');
+  app.innerHTML=V[page]();barre.hidden=page==='bureau';
+  const ici={fiche:'pistes',reunion:'sujet'}[page]||page;
+  document.getElementById('nav').innerHTML=[['vrac','Vrac'],['pistes','Pistes'],['montrer','À montrer'],['sujet','Le sujet']].map(([k,t])=>`<button data-a="va" data-v="${k}" ${k===ici?'aria-current="page"':''}>${t}</button>`).join('');
   if(haut)scrollTo(0,0);
 }
-const resume=()=>[S.q,S.choix?'Idée choisie : '+S.choix:'',...S.morceaux.map(x=>`\n${x.nom.toUpperCase()}${x.pilote?' (pilote : '+x.pilote+')':''}\nObligatoire : ${x.regle||'rien de noté'}\n`+x.pistes.map(y=>`- ${y.t} [${ETATS[y.etat]}]\n  Pour : ${y.pour}\n  Contre : ${y.contre}\n  Essai : ${y.essai}${y.raison?'\n  Pourquoi abandonnée : '+y.raison:''}`).join('\n'))].filter(Boolean).join('\n');
 const lire=c=>app.querySelector(`[data-c="${c}"]`).value.trim();
-const piste=t=>({id:++S.n,t,pour:'',contre:'',essai:'',etat:0,raison:''});
+const trouve=id=>D.notes.find(x=>x.id===id)||D.pistes.find(x=>x.id===id);
+function fiche(y){P=y;page='fiche';voir(1)}
+/* le fichier : d'abord lisible par tout le monde, puis une ligne pour Tata */
+function fichier(){
+  const [n,p]=choisis(),v=D.v+1,sort=x=>({id:x.id,t:x.t,par:x.par||S.moi,ret:x.moi?[...x.ret.filter(r=>r!==S.moi),S.moi]:x.ret});
+  const o={tata:1,sid:D.sid,q:D.q,urg:D.urg,resp:D.resp,date:D.date,de:S.moi,v,notes:n.map(sort),pistes:p.map(y=>({...sort(y),pour:y.pour,contre:y.contre,essai:y.essai,etat:y.etat,raison:y.raison,morceau:y.morceau}))};
+  const t=['SUJET : '+D.q,'URGENCE : '+URG[D.urg],D.resp&&'RESPONSABLE : '+D.resp,'PARTAGÉ PAR : '+S.moi,`LE : ${jour()}, version ${v}`,`DEDANS : ${pl(p.length,'piste')}, ${pl(n.length,'note')}`,'',
+    ...o.pistes.map(y=>[`PISTE : ${y.t} (${ETATS[y.etat]})`,y.morceau&&'  Morceau : '+y.morceau,y.pour&&'  Pour : '+y.pour,y.contre&&'  Contre : '+y.contre,y.essai&&'  Essai : '+y.essai,y.raison&&'  Pourquoi abandonnée : '+y.raison,'  De : '+y.par].filter(Boolean).join('\n')+'\n'),
+    ...o.notes.map(x=>`NOTE : ${x.t}\n  De : ${x.par}\n`)].filter(x=>x!==''||1).filter(x=>x!==false).join('\n');
+  const net=(x,l)=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,l);
+  const nom=`Tata_${net(D.q,40)||'sujet'}_${net(S.moi,20)||'moi'}_v${v}.txt`;
+  return new File([t+'\n\n'+MARQUE+'\n'+JSON.stringify(o)+'\n'],nom,{type:'text/plain'})}
+function recevoir(t){
+  const i=t.lastIndexOf(MARQUE);if(i<0)throw 0;const o=JSON.parse(t.slice(i+MARQUE.length));if(o.tata!==1||!Array.isArray(o.notes)||!Array.isArray(o.pistes))throw 0;
+  const s=(x,l)=>typeof x==='string'?x.slice(0,l||500):'',k=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m?x:0;
+  const base=x=>({id:s(x.id,40)||code(),par:s(x.par,40),ret:(Array.isArray(x.ret)?x.ret:[]).slice(0,20).map(r=>s(r,40)).filter(Boolean)});
+  const deja=S.sujets.some(d=>d.sid===o.sid);
+  const d=sujet(s(o.q)||'Sujet sans nom',{sid:s(o.sid,40)||code(),cree:false,urg:k(o.urg,2),resp:s(o.resp,60),date:s(o.date,60),de:s(o.de,40)||'quelqu\'un',v0:k(o.v,99999),
+    notes:o.notes.slice(0,500).map(x=>note(s(x.t),base(x))),pistes:o.pistes.slice(0,500).map(y=>piste(s(y.t),{...base(y),pour:s(y.pour,2000),contre:s(y.contre,2000),essai:s(y.essai,2000),etat:k(y.etat,3),raison:s(y.raison),morceau:s(y.morceau,60)}))});
+  S.sujets.push(d);msg=`Reçu de ${d.de}. `+(deja?"Tu avais déjà ce sujet : les deux versions sont côte à côte, rien n'est écrasé.":"C'est ta copie, tu peux la retravailler.")}
 const A={
-  va(v){page=v;msg='';voir(1)},
-  ouvrir(){S.ouvert=true;voir(1)},
-  choix(v){S.choix=v;voir()},
-  morceau(v){if(m!==+v)mel=[];m=+v;page='morceau';voir(1)},
-  piste(v){p=+v;page='piste';voir(1)},
-  etat(v){S.morceaux[m].pistes[p].etat=+v;voir();app.querySelector(`[data-a=etat][data-v="${v}"]`).focus()},
-  plusm(){const t=lire('nm');if(t){S.morceaux.push({nom:t,pilote:'',regle:'',pistes:[]});voir()}},
-  plusp(){const t=lire('np');if(t){S.morceaux[m].pistes.push(piste(t));p=S.morceaux[m].pistes.length-1;page='piste';voir(1)}},
-  mel(){const l=S.morceaux[m].pistes,[a,b]=mel.map(i=>l.find(y=>y.id===i)),n=piste(a.t+' + '+b.t);
-    n.pour=[a.pour,b.pour].filter(Boolean).join(' ');n.contre=[a.contre,b.contre].filter(Boolean).join(' ');l.push(n);mel=[];p=l.length-1;page='piste';voir(1)},
-  async partage(){const t=resume();try{if(navigator.share){await navigator.share({title:'Tata',text:t});return}await navigator.clipboard.writeText(t);msg='Texte copié. Tu peux le coller où tu veux.'}catch(x){if(x.name==='AbortError')return;msg="Le partage n'a pas marché sur cet appareil."}voir()},
-  zero(){if(confirm('Effacer ce que tu as écrit dans cet essai ?')){S=neuf();page='question';mel=[];voir(1)}}
+  va(v){page=v;msg='';if(v==='bureau')D=null;voir(1)},
+  ouvre(v){D=S.sujets.find(d=>d.id===v);mel=[];page='vrac';msg='';voir(1)},
+  neuf(){const t=lire('nq');if(t){D=sujet(t);S.sujets.push(D);mel=[];page='sujet';msg='';voir(1)}},
+  jeter(){const t=lire('nv');if(t){D.notes.push(note(t));voir();app.querySelector('[data-c=nv]').focus()}},
+  raye(v){const x=trouve(v);x.raye=!x.raye;if(x.raye)x.montre=false;voir()},
+  monte(v){const x=trouve(v),y=piste(x.t,{par:x.par,ret:x.ret,moi:!!x.par,montre:x.montre});D.notes=D.notes.filter(z=>z!==x);D.pistes.push(y);fiche(y)},
+  piste(v){fiche(trouve(v))},
+  etat(v){P.etat=+v;if(P.par)P.moi=true;voir();app.querySelector(`[data-a=etat][data-v="${v}"]`).focus()},
+  urg(v){D.urg=+v;voir();app.querySelector(`[data-a=urg][data-v="${v}"]`).focus()},
+  plusp(){const t=lire('np');if(t){const y=piste(t);D.pistes.push(y);fiche(y)}},
+  mel(){const [a,b]=mel.map(trouve),j=k=>[a[k],b[k]].filter(Boolean).join(' ');const y=piste(a.t+' + '+b.t,{pour:j('pour'),contre:j('contre'),morceau:a.morceau===b.morceau?a.morceau:''});D.pistes.push(y);mel=[];fiche(y)},
+  async partage(){
+    if(!S.moi.trim()){msg="Écris d'abord ton prénom, pour l'étiquette.";voir();app.querySelector('[data-c=moi]').focus();return}
+    S.moi=S.moi.trim();const f=fichier(),d=D;
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});msg='Fichier partagé.'}
+      else throw 0}
+    catch(x){if(x&&x.name==='AbortError')return;
+      const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);msg='Fichier enregistré dans tes téléchargements : '+f.name}
+    d.v++;garder();voir()},
+  enleve(){if(confirm('Enlever ce sujet et tout ton travail dessus ?')){S.sujets=S.sujets.filter(d=>d!==D);D=null;page='bureau';msg='';voir(1)}},
+  ouvrir(){D.ouvert=true;voir(1)},choix(v){D.choix=v;voir()}
 };
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&!b.disabled){A[b.dataset.a](b.dataset.v);garder()}});
-app.addEventListener('input',ev=>{const t=ev.target,c=t.dataset.c;
-  if('b' in t.dataset)S.bagage=t.checked;
-  else if(t.dataset.m){const i=+t.dataset.m;mel=t.checked?[...mel,i]:mel.filter(x=>x!==i);app.querySelector('[data-a=mel]').disabled=mel.length!==2}
-  else if(['q','date','resp'].includes(c)){S[c]=t.value;app.querySelector('.qr').innerHTML=qr();if(c==='q')app.querySelector('h1').textContent=t.value}
-  else if(c==='phrase'){if(S.choix&&S.choix===S.phrase.trim())S.choix=null;S.phrase=t.value}
-  else if(c==='pilote'||c==='regle')S.morceaux[m][c]=t.value;
-  else if(c&&c!=='nm'&&c!=='np')S.morceaux[m].pistes[p][c]=t.value;
+app.addEventListener('change',async ev=>{const t=ev.target;if(t.id!=='fichier'||!t.files[0])return;
+  try{if(t.files[0].size>2e6)throw 0;recevoir(await t.files[0].text());garder()}catch(x){msg="Ce fichier ne vient pas de Tata, ou il est abîmé."}voir()});
+app.addEventListener('input',ev=>{const t=ev.target,c=t.dataset.c;if(t.id==='fichier')return;
+  if('b' in t.dataset)D.bagage=t.checked;
+  else if(t.dataset.montre){trouve(t.dataset.montre).montre=t.checked;if(page==='montrer')voir()}
+  else if(t.dataset.mel){mel=t.checked?[...mel,t.dataset.mel]:mel.filter(x=>x!==t.dataset.mel);app.querySelector('[data-a=mel]').disabled=mel.length!==2}
+  else if(c==='moi'){S.moi=t.value;document.getElementById('etiq').innerHTML=etiquette()}
+  else if(page==='sujet'){D[c]=t.value;app.querySelector('.qr').innerHTML=qr();if(c==='q')app.querySelector('h1').textContent=t.value}
+  else if(c==='phrase')D.phrase=t.value;
+  else if(page==='fiche'){P[c]=t.value;if(P.par)P.moi=true}
   garder()});
 voir();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
