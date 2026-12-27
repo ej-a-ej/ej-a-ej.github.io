@@ -33,7 +33,7 @@ p{margin:0;overflow-wrap:anywhere}
 .carte{background:#fff;border-radius:min(var(--r),18px);padding:16px;display:flex;flex-direction:column;gap:12px}
 .choisie{background:var(--or)}.choisie .petit{color:var(--encre)}
 label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:16px}
-input[type=text],textarea,input[type=date],select{width:100%;min-height:48px;font:17px/1.35 var(--f),system-ui,sans-serif;color:var(--encre);background:#fff;border:2px solid var(--doux);border-radius:min(var(--r),10px);padding:10px 12px;resize:vertical}
+input[type=text],input[type=url],textarea,input[type=date],select{width:100%;min-height:48px;font:17px/1.35 var(--f),system-ui,sans-serif;color:var(--encre);background:#fff;border:2px solid var(--doux);border-radius:min(var(--r),10px);padding:10px 12px;resize:vertical}
 button,label.bouton{font:600 17px/1.25 var(--f),system-ui,sans-serif;min-height:48px;padding:10px 16px;border-radius:var(--r);border:2px solid var(--sur);background:none;color:var(--sur);cursor:pointer}
 .carte button,.carte label.bouton,details button,details label.bouton{border-color:var(--encre);color:var(--encre)}
 button.fort{background:var(--fort);border-color:var(--fort);color:var(--forttxt)}
@@ -114,6 +114,39 @@ nav[hidden]{display:none}
 [data-look=couleurs] .piste.gardee{background:#17131F;color:#fff}[data-look=couleurs] .piste.gardee .info{color:#fff}
 [data-look=couleurs][data-page=dossier] .choisie{background:#fff}
 [data-look=couleurs] .bout{padding:6px 0;border-radius:0;background:none;font-size:17px;min-height:44px}
+/* habit TOTO : la meme famille que TOTONOERU */
+[data-look=toto]{--f:system-ui;--fond:#EFF0EA;--sur:#272A20;--sur2:#5B5F50;--encre:#272A20;--doux:#5B5F50;--trait:#DDD9CC;--fort:#47735A;--forttxt:#fff;--or:#F6E3CF;--r:14px;--barre:#EFF0EA}
+[data-look=toto] h1{font-family:Georgia,'Times New Roman',serif;font-size:27px}
+[data-look=toto] body{font-weight:400}
+[data-look=toto] .sujet,[data-look=toto] .piste,[data-look=toto] .bout{border-radius:14px;padding:14px 16px;border:1px solid var(--trait)}
+[data-look=toto] .sujet{border-left:6px solid #3F7F9B}[data-look=toto] .sujet.u1{border-left-color:#C07A45}[data-look=toto] .sujet.u2{border-left-color:#A3231B}[data-look=toto] .sujet.fini{border-left-color:#47735A}
+[data-look=toto] .sujet .titre{font-size:21px}[data-look=toto] .sujet .pastille{font-weight:600;color:var(--doux)}[data-look=toto] .sujet.u2 .pastille{color:#A3231B}
+[data-look=toto] .piste.gardee{background:#E6EFE8}
+[data-look=toto] .carte,[data-look=toto] details{border:1px solid var(--trait)}[data-look=toto] .etiquette{border:2px dashed var(--encre)}
+[data-look=toto] button:not(.fort):not(.lien):not(.sujet):not(.piste):not(.bout):not(.dos):not(.nu){border-width:1px;border-color:#A9AD9C;background:#fff;color:var(--encre)}
+[data-look=toto] .etats button[aria-pressed=true]{background:var(--fort)!important;color:#fff!important}
+/* la structure : fil, onglets, dossiers, arguments, etapes */
+.fil{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-size:16px}
+button.nu{border:0;min-height:44px;padding:4px 0;text-align:left;font-weight:500;text-decoration:underline}
+.onglets{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--barre);padding:6px 0;margin:0 -6px}
+.onglets button{padding:6px 2px;font-size:15px;min-height:46px;border-width:1px;overflow-wrap:normal}
+.onglets button[aria-current]{background:var(--sur)!important;color:var(--fond)!important;border-color:var(--sur)!important}
+[data-look=toto] .onglets button[aria-current]{background:#47735A!important;border-color:#47735A!important;color:#fff!important}
+button.dos{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;font-weight:500;padding:12px 16px 14px;border:1px solid var(--trait);background:#fff;color:var(--encre);border-radius:4px 14px 14px 14px;position:relative;margin-top:9px}
+button.dos::before{content:"";position:absolute;left:-1px;top:-9px;width:84px;height:9px;border-radius:6px 6px 0 0;background:var(--c)}
+.dos .titre{font-size:19px}
+.sousliste{display:flex;flex-direction:column;gap:12px}
+.arg{display:grid;grid-template-columns:62px 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--trait);align-items:start}
+.arg b{font-size:15px}.arg .pour{color:#1F6A45}.arg .contre{color:#A3231B}.arg div{min-width:0;overflow-wrap:anywhere}
+.arg button.nu{font-size:15px;display:block}
+.etape{display:grid;grid-template-columns:44px 1fr;gap:4px;border-bottom:1px solid var(--trait);align-items:start}
+.etape:last-child,.arg:last-of-type{border-bottom:0}
+.etape label{align-items:center;justify-content:center;min-height:48px}.etape input{width:26px;height:26px;margin:0;accent-color:#47735A}
+.carte .etape button.nu{display:flex;flex-direction:column;gap:2px;padding:10px 0;text-decoration:none;width:100%;background:none!important;border:0!important;min-width:0}
+.suite{border:2px solid var(--encre)!important}
+.jauge{height:10px;border-radius:5px;background:var(--trait);overflow:hidden}.jauge i{display:block;height:100%;background:#47735A}
+.deux{display:flex;gap:8px;flex-wrap:wrap}.deux>*{flex:1 1 130px}
+.carte a{color:inherit;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -122,210 +155,319 @@ nav[hidden]{display:none}
 <script src="qrcode.js"></script>
 <script>
 'use strict';
-/* Tata, essai : un bureau par sujet (vrac, pistes, a montrer). Tout reste dans ce telephone, sauf le fichier que l'on partage. */
+/* Tata, essai. Un sujet = des dossiers et sous-dossiers, des idees argumentees, des etapes, des liens.
+   Tout reste dans ce telephone, sauf le fichier que l'on partage. */
 const CLE='tata-bureau-1',MARQUE='=== POUR TATA, NE PAS MODIFIER ===';
 const PSEUDOS=['Théière','Galet','Plume','Bouton','Parapluie','Tabouret','Citron'];
 const ETATS=['à explorer','en essai','gardée','abandonnée'],URG=['Pas pressé','Bientôt','Urgent'];
+const LOOKS=[['toto','Comme TOTO'],['table','La table'],['cahier','Le cahier'],['couleurs','Les couleurs']];
+const LIENS=['va avec','dépend de','s\'oppose à','remplace'];
+const TEINTES=['#3F7F9B','#C07A45','#7B9A3A','#8765A8','#A3524F','#3A8A83'];
 const AUTRES=[['Nuage',"Une voix qui lit l'écran."],['Lanterne','Des images à la place des mots.'],['Moulin','Trois gros boutons par page, pas plus.'],['Cerise',"Un proche règle l'appli une bonne fois."],['Bougie','Une couleur pour chaque besoin.']];
 const hasard=n=>Math.floor(Math.random()*n);
 const code=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const note=(t,o)=>({id:code(),t,par:'',ret:[],moi:false,raye:false,montre:false,...o});
-const piste=(t,o)=>({...note(t),pour:'',contre:'',essai:'',etat:0,raison:'',morceau:'',chiffres:[],etapes:[],photos:[],...o});
-const sujet=(q,o)=>({id:code(),sid:code(),q,urg:0,resp:'',date:'',cree:true,de:'',v:0,notes:[],pistes:[],demo:false,...o});
-const exemple=()=>sujet('Comment utiliser AMUDDU sans savoir lire ?',{demo:true,sid:'exemple-amuddu',cree:false,urg:1,resp:'Julie',date:'Samedi 9 janvier, 18 h',phrase:'',pseudo:PSEUDOS[hasard(PSEUDOS.length)],bagage:false,place:hasard(6),ouvert:false,choix:null,
-  notes:[note("Demander à quelqu'un qui ne lit pas ce qui le bloque en premier."),note('Et si on se trompe de bouton, comment revenir ?')],
-  pistes:[
-    piste('Des images à la place des mots',{morceau:"Comprendre l'écran",pour:'On comprend sans lire.',contre:'Une image peut avoir un autre sens ailleurs.',essai:"Montrer dix images à trois personnes et demander ce qu'elles voient."}),
-    piste('La voix du téléphone',{morceau:'Entendre',pour:'Elle ne pèse presque rien.',contre:"Elle change d'un téléphone à l'autre.",essai:'Écouter cinq phrases sur deux téléphones, réseau coupé.'}),
-    piste('Des voix enregistrées',{morceau:'Entendre',pour:'Une vraie personne, dans sa langue.',contre:"C'est plus lourd, et il faut refaire si le texte change.",essai:'Enregistrer les cinq mêmes phrases et regarder le poids.'})]});
-/* reprend ce qui avait ete ecrit dans le premier essai */
-function depart(){const d=exemple();try{const a=JSON.parse(localStorage.getItem('tata-essai-1'));if(a&&a.morceaux){
-  Object.assign(d,{q:a.q,date:a.date,resp:a.resp,phrase:a.phrase,pseudo:a.pseudo,bagage:a.bagage,place:a.place,ouvert:a.ouvert,choix:a.choix});
-  d.pistes=a.morceaux.flatMap(m=>m.pistes.map(y=>piste(y.t,{pour:y.pour,contre:y.contre,essai:y.essai,etat:y.etat,raison:y.raison,morceau:m.nom})))}}catch(e){}
-  return {moi:'',sujets:[d]}}
-let S;try{S=JSON.parse(localStorage.getItem(CLE))}catch(e){}
-if(!S||!Array.isArray(S.sujets))S=depart();
-if(!['table','cahier','couleurs'].includes(S.look))S.look='couleurs';
-for(const d of S.sujets)d.pistes=d.pistes.map(y=>({chiffres:[],etapes:[],photos:[],...y}));
-const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){msg="Ce téléphone n'a pas pu enregistrer."}};
-let page='bureau',D=null,P=null,mel=[],msg='';
+const note=(t,o)=>({id:code(),t,par:'',ret:[],moi:false,raye:false,montre:false,dos:'',...o});
+const idee=(t,o)=>({...note(t),args:[],essai:'',etat:0,raison:'',chiffres:[],photos:[],...o});
+const arg=(sens,t,preuve,par)=>({id:code(),sens,t,preuve:preuve||'',par:par||''});
+const etape=(quoi,o)=>({id:code(),quoi,jour:'',qui:'',apres:'',ref:'',fait:false,...o});
+const sujet=(q,o)=>({id:code(),sid:code(),q,urg:0,resp:'',date:'',cree:true,de:'',v:0,notes:[],pistes:[],dossiers:[],etapes:[],liens:[],web:[],demo:false,mE:false,mL:false,...o});
+const dans=n=>{const d=new Date();d.setDate(d.getDate()+n);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+/* les anciens sujets (pour, contre, morceau, etapes dans la piste) passent dans la nouvelle structure */
+function norm(d){
+  for(const k of['dossiers','etapes','liens','web'])if(!Array.isArray(d[k]))d[k]=[];
+  for(const n of d.notes)n.dos=n.dos||'';
+  d.pistes=d.pistes.map(y=>{const z={chiffres:[],photos:[],...y,dos:y.dos||''};
+    if(!Array.isArray(z.args)){z.args=[];if(y.pour)z.args.push(arg(1,y.pour,'',y.par));if(y.contre)z.args.push(arg(0,y.contre,'',y.par))}
+    if(y.morceau&&!z.dos){let f=d.dossiers.find(x=>x.nom===y.morceau&&!x.parent);if(!f)d.dossiers.push(f={id:code(),nom:y.morceau,parent:''});z.dos=f.id}
+    if(Array.isArray(y.etapes))for(const x of y.etapes)d.etapes.push(etape(x.quoi,{id:x.id,jour:x.jour||'',apres:x.apres||'',ref:'i:'+z.id}));
+    delete z.pour;delete z.contre;delete z.morceau;delete z.etapes;return z});
+  return d}
+const exemple=()=>norm(sujet('Comment utiliser AMUDDU sans savoir lire ?',{demo:true,sid:'exemple-amuddu',cree:false,urg:1,resp:'Julie',date:'Samedi 9 janvier, 18 h',phrase:'',pseudo:PSEUDOS[hasard(PSEUDOS.length)],bagage:false,place:hasard(6),ouvert:false,choix:null,
+  notes:[note("Demander à quelqu'un qui ne lit pas ce qui le bloque en premier.")],
+  pistes:[{...idee('Des images à la place des mots'),args:0,morceau:"Comprendre l'écran",pour:'On comprend sans lire.',contre:'Une image peut avoir un autre sens ailleurs.'},
+    {...idee('La voix du téléphone'),args:0,morceau:'Entendre',pour:'Elle ne pèse presque rien.',contre:"Elle change d'un téléphone à l'autre."},
+    {...idee('Des voix enregistrées'),args:0,morceau:'Entendre',pour:'Une vraie personne, dans sa langue.',contre:"C'est plus lourd, et il faut refaire si le texte change."}]}));
+function zele(){
+  const f=(nom,parent)=>({id:code(),nom,parent:parent||''}),lieu=f('Le lieu'),assu=f("L'assurance",lieu.id),argent=f("L'argent"),mat=f('Les outils'),gens=f('Les bénévoles');
+  const salle=idee('Le garage de la mairie',{dos:lieu.id,etat:2,args:[arg(1,"Gratuit deux soirs par semaine","Courrier de la mairie"),arg(1,'Au centre, on y vient à pied'),arg(0,"Pas de chauffage","Visite de Thomas en décembre")],essai:'Y passer une soirée avec trois vélos.'});
+  const cour=idee("La cour de l'école",{dos:lieu.id,etat:3,raison:"Fermée pendant les vacances.",args:[arg(1,'Beaucoup de place'),arg(0,'Rien pour ranger les outils')]});
+  const resp=idee("Une assurance pour l'association",{dos:assu.id,etat:1,args:[arg(1,'Couvre les bénévoles et les visiteurs'),arg(0,'Il faut la payer chaque année')]});
+  const prix=idee('Chacun donne ce qu\'il veut',{dos:argent.id,args:[arg(1,'Personne n\'est refusé'),arg(0,'On ne sait pas combien va rentrer')],chiffres:[{id:code(),quoi:'Assurance',nb:180,sens:0},{id:code(),quoi:'Caisse à outils',nb:240,sens:0},{id:code(),quoi:'Dons espérés, 6 mois',nb:500,sens:1}]});
+  const outils=idee('Demander des outils aux habitants',{dos:mat.id,args:[arg(1,'Gratuit, et ça fait connaître l\'atelier'),arg(0,'Qualité inégale')]});
+  const e1=etape("Demander l'accord écrit de la mairie",{jour:dans(-3),qui:'Julie',ref:'i:'+salle.id,fait:true}),e2=etape("Comparer deux assurances",{jour:dans(6),qui:'Karim',ref:'d:'+assu.id}),
+    e3=etape("Signer l'assurance",{jour:dans(16),qui:'Julie',ref:'i:'+resp.id,apres:e2.id}),e4=etape('Collecter les outils',{jour:dans(20),qui:'Sophie',ref:'i:'+outils.id}),
+    e5=etape('Soirée d\'essai avec trois vélos',{jour:dans(27),qui:'Thomas',ref:'i:'+salle.id,apres:e3.id}),e6=etape("Ouvrir l'atelier",{jour:dans(45),qui:'Tous',apres:e5.id});
+  return sujet('Comment ouvrir un atelier de réparation de vélos ?',{sid:'exemple-velos',urg:1,resp:'Julie',date:'',dossiers:[lieu,assu,argent,mat,gens],pistes:[salle,cour,resp,prix,outils],
+    notes:[note('Et si on invitait quelqu\'un du métier une fois par mois ?',{dos:gens.id}),note('Trouver un nom qui donne envie.')],
+    etapes:[e1,e2,e3,e4,e5,e6],liens:[{id:code(),a:'i:'+salle.id,k:1,b:'i:'+resp.id},{id:code(),a:'i:'+cour.id,k:3,b:'i:'+salle.id}].slice(0,1),
+    dec:{id:salle.id,titre:salle.t,txt:'On prend le garage, deux soirs par semaine.',jour:jour(),par:'',moi:false,montre:false}})}
+const jour=()=>new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+let S,msg='';try{S=JSON.parse(localStorage.getItem(CLE))}catch(x){}
+if(!S||!Array.isArray(S.sujets))S={moi:'',sujets:[zele(),exemple()],n:2,look:'toto'};
+if(S.n!==2){try{localStorage.setItem(CLE+'-avant',JSON.stringify(S))}catch(x){}S.sujets=S.sujets.map(norm);S.n=2;S.look='toto'}
+if(!LOOKS.some(l=>l[0]===S.look))S.look='toto';
+const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(x){msg="Ce téléphone n'a pas pu enregistrer."}};
+/* D sujet ouvert, F dossier ouvert ('' = tout le sujet), P idee, E etape, NT note */
+let page='bureau',D=null,F='',P=null,E=null,NT=null,mel=[],brou='',pile=[],plis=new Set();
 const app=document.getElementById('app'),barre=document.querySelector('nav');
 const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const beau=s=>e(s).replace(/ ([?!:;])/g,'\u00a0$1');
 const champ=(lib,ch,val,lignes,max)=>`<label>${lib}${lignes?`<textarea data-c="${ch}" rows="${lignes}" maxlength="${max||300}">${e(val)}</textarea>`:`<input type="text" data-c="${ch}" maxlength="${max||60}" value="${e(val)}">`}</label>`;
+const neufch=(lib,n,type,x)=>`<label>${lib}<input type="${type||'text'}" data-n="${n}" maxlength="200" ${x||''}></label>`;
+const choix=(lib,at,l,val)=>`<label>${lib}<select ${at}>${l.map(([v,t])=>`<option value="${e(v)}" ${v===val?'selected':''}>${e(t)}</option>`).join('')}</select></label>`;
 const btn=(a,v,t,k)=>`<button data-a="${a}" data-v="${e(v)}" class="${k||''}">${t}</button>`;
 const pl=(n,m)=>n+' '+m+(n>1?'s':'');
+const pli=(k,t,c)=>`<details data-pli="${k}" ${plis.has(k)?'open':''}><summary>${t}</summary><div>${c}</div></details>`;
+const trouve=id=>D.notes.find(x=>x.id===id)||D.pistes.find(x=>x.id===id);
+const dosN=id=>D.dossiers.find(x=>x.id===id);
+const sousD=id=>D.dossiers.filter(x=>x.parent===id);
+const desc=id=>{const r=[id];for(const x of r)for(const d of sousD(x))if(!r.includes(d.id))r.push(d.id);return r};
+const lignee=id=>{const r=[];let d=dosN(id);while(d&&!r.includes(d)){r.unshift(d);d=dosN(d.parent)}return r};
+const nomD=id=>lignee(id).map(d=>d.nom).join(' › ');
+const arbre=(id,n)=>sousD(id).flatMap(d=>[[d,n],...arbre(d.id,n+1)]);
+const optD=(sauf)=>[['','Directement dans le sujet'],...arbre('',0).filter(([d])=>!sauf||!desc(sauf).includes(d.id)).map(([d,n])=>[d.id,'\u2003'.repeat(n)+d.nom])];
+const optR=()=>[...arbre('',0).map(([d,n])=>['d:'+d.id,'Dossier : '+nomD(d.id)]),...D.pistes.map(y=>['i:'+y.id,'Idée : '+y.t])];
+const nomR=r=>{const id=r.slice(2),x=r[0]==='d'?dosN(id):D.pistes.find(y=>y.id===id);return x?(r[0]==='d'?nomD(id):x.t):''};
+const dosR=r=>r[0]==='d'?r.slice(2):r[0]==='i'?(D.pistes.find(y=>y.id===r.slice(2))||{dos:''}).dos:'';
+const teinte=id=>TEINTES[Math.max(0,D.dossiers.findIndex(d=>d.id===(lignee(id)[0]||{}).id))%TEINTES.length];
 const qui=x=>{const r=[];if(x.par)r.push('vient de '+x.par);else if(!D.cree&&!D.demo)r.push('ajouté par toi');
   const t=[...x.ret,...(x.moi?['toi']:[])];if(t.length)r.push('retravaillé par '+t.join(', '));return r.length?`<p class="petit">${e(r.join(', '))}</p>`:''};
-/* la decision : une piste gardee que l'on tranche. Elle ne part que si on la coche. */
+const touche=()=>{if(P&&P.par)P.moi=true};
 const titreDec=d=>(d.pistes.find(y=>y.id===d.dec.id)||{t:d.dec.titre}).t;
-const choisis=()=>[D.notes.filter(x=>x.montre&&!x.raye),D.pistes.filter(x=>x.montre)];
-const jour=()=>new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-const texteQR=()=>`${D.q}\nUrgence : ${URG[D.urg]}${D.date?'\nOuverture : '+D.date:''}${D.resp?'\nResponsable : '+D.resp:''}\nRien de privé ici. On peut parfois deviner qui écrit.`;
-function qr(){const q=qrcode(0,'L');q.addData(unescape(encodeURIComponent(texteQR())),'Byte');q.make();return q.createSvgTag({cellSize:4,margin:16,scalable:true,alt:'QR code du sujet'})}
-const idees=()=>{const l=AUTRES.map(x=>x.slice());if(D.phrase.trim())l.splice(D.place,0,[D.pseudo,D.phrase.trim()]);return l};
-const etiquette=()=>{const [n,p]=choisis();return `<div class="carte etiquette"><p class="pastille">${URG[D.urg]}</p><h2>${e(D.q)}</h2>
-  <p>${D.resp?'Responsable : '+e(D.resp)+'<br>':''}Partagé par : ${e(S.moi||'ton prénom')}<br>Le ${jour()}, version ${D.v+1}<br>Dedans : ${pl(p.length,'piste')}, ${pl(n.length,'note')}${D.dec&&D.dec.montre?', la décision':''}</p></div>`};
-/* le bagage d'une piste : chiffres, etapes, photos */
-const PH=new Map();let plis=new Set();
+/* etapes : dans l'ordre des dates, jamais avant ce qu'elles attendent */
+const quand=j=>j?new Date(j+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',...(j.slice(0,4)!==dans(0).slice(0,4)?{year:'numeric'}:{})}):'sans date';
+const etapesDe=f=>{const s=desc(f);return D.etapes.filter(x=>s.includes(dosR(x.ref)))};
+const ordre=l=>{const r=[],vu=new Set(),va=x=>{if(vu.has(x.id))return;vu.add(x.id);const a=l.find(z=>z.id===x.apres);if(a)va(a);r.push(x)};[...l].sort((a,b)=>(a.jour||'9999').localeCompare(b.jour||'9999')).forEach(va);return r};
+const attend=x=>D.etapes.find(z=>z.id===x.apres);
+const bloquee=x=>{const a=attend(x);return !!a&&!a.fait};
+const prochaine=l=>ordre(l).find(x=>!x.fait&&!bloquee(x));
+const suitesDe=id=>{const r=[id];for(const x of r)for(const z of D.etapes)if(z.apres===x&&!r.includes(z.id))r.push(z.id);return r};
+const euro=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:n%1?2:0});
+const compte=l=>{const f=t=>l.filter(c=>c.sens===t).reduce((a,c)=>a+c.nb,0),d=f(0),g=f(1);return {d,g,reste:g-d}};
+const pc=y=>[y.args.filter(a=>a.sens).length+' pour',y.args.filter(a=>!a.sens).length+' contre'].join(', ');
+const etatP=y=>[ETATS[y.etat]+(y.etat===3&&y.raison?' : '+y.raison.replace(/\.$/,''):''),y.args.length&&pc(y),y.chiffres.length&&pl(y.chiffres.length,'chiffre'),y.photos.length&&pl(y.photos.length,'photo')].filter(Boolean).join(', ');
+/* photos */
+const PH=new Map();
 const base=new Promise((ok,non)=>{try{const q=indexedDB.open('tata-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=non}catch(x){non(x)}});
 const range=(id,img)=>{PH.set(id,img);return base.then(b=>new Promise((ok,non)=>{const t=b.transaction('p','readwrite');t.objectStore('p').put(img,id);t.oncomplete=ok;t.onerror=t.onabort=non}))};
 base.then(b=>{const u=new Set(S.sujets.flatMap(d=>d.pistes.flatMap(y=>y.photos.map(x=>x.id)))),t=b.transaction('p','readwrite').objectStore('p').openCursor();
-  t.onsuccess=()=>{const c=t.result;if(c){if(u.has(c.key))PH.set(c.key,c.value);else c.delete();c.continue()}else if(page==='fiche'||page==='montrer')voir()}}).catch(()=>{});
-const euro=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:n%1?2:0});
-const quand=j=>j?new Date(j+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'sans date';
-const compte=y=>{const f=t=>y.chiffres.filter(c=>c.sens===t).reduce((a,c)=>a+c.nb,0),d=f(0),g=f(1);return {d,g,reste:g-d}};
-const ordre=y=>[...y.etapes].sort((a,b)=>(a.jour||'9999').localeCompare(b.jour||'9999'));
-const bagage=y=>[y.chiffres.length&&pl(y.chiffres.length,'chiffre'),y.etapes.length&&pl(y.etapes.length,'étape'),y.photos.length&&pl(y.photos.length,'photo')].filter(Boolean).join(', ');
-const neufch=(lib,n,type,x)=>`<label>${lib}<input type="${type||'text'}" data-n="${n}" maxlength="100" ${x||''}></label>`;
-const pli=(k,t,c)=>`<details data-pli="${k}" ${plis.has(k)?'open':''}><summary>${t}</summary><div>${c}</div></details>`;
-function bag(y){const c=compte(y);return `<h2>Le bagage</h2>`
- +pli('ch','Chiffres'+(y.chiffres.length?` (reste ${euro(c.reste)})`:''),y.chiffres.map(x=>`<div class="ligne"><div>${e(x.quoi)}</div><b>${x.sens?'+':'−'} ${euro(x.nb)}</b>${btn('oteb','chiffres:'+x.id,'Enlever')}</div>`).join('')
-  +(y.chiffres.length?`<p>Dépenses : ${euro(c.d)}<br>Rentrées : ${euro(c.g)}<br><strong>Reste : ${euro(c.reste)}</strong></p>`:'')
-  +neufch('Quoi','quoi')+neufch('Combien, en euros','nb','text','inputmode="decimal"')+`<div class="actions">${btn('chiffre','0','Ajouter en dépense')}${btn('chiffre','1','Ajouter en rentrée')}</div>`)
- +pli('et','Étapes'+(y.etapes.length?` (${y.etapes.length})`:''),ordre(y).map(x=>{const a=y.etapes.find(z=>z.id===x.apres);return `<div class="ligne"><div><strong>${e(quand(x.jour))}</strong><br>${e(x.quoi)}${a?`<p class="petit">après « ${e(a.quoi)} »</p>${a.jour&&x.jour&&x.jour<a.jour?'<p class="alerte">Prévue avant ce qu\'elle attend</p>':''}`:''}</div>${btn('oteb','etapes:'+x.id,'Enlever')}</div>`}).join('')
-  +neufch('Quoi','equoi')+neufch('Quand','jour','date')+(y.etapes.length?`<label>Elle attend une autre étape ?<select data-n="apres"><option value="">Non</option>${ordre(y).map(x=>`<option value="${e(x.id)}">${e(x.quoi)}</option>`).join('')}</select></label>`:'')+btn('etape','',"Ajouter l'étape"))
- +pli('ph','Photos'+(y.photos.length?` (${y.photos.length})`:''),y.photos.map(x=>`${PH.has(x.id)?`<img src="${PH.get(x.id)}" alt="${e(x.leg||'Photo sans légende')}">`:'<p class="petit">Photo introuvable sur ce téléphone.</p>'}<label>Légende<input type="text" data-leg="${e(x.id)}" maxlength="100" value="${e(x.leg)}"></label>${btn('oteb','photos:'+x.id,'Enlever la photo')}`).join('')
-  +`<label class="bouton">Ajouter une photo<input type="file" id="photo" accept="image/*"></label><p class="petit">La photo est réduite, et le lieu de prise de vue est retiré.</p>`)
- +`<p role="status">${e(msg)}</p>`}
-const touche=()=>{if(P.par)P.moi=true};
+  t.onsuccess=()=>{const c=t.result;if(c){if(u.has(c.key))PH.set(c.key,c.value);else c.delete();c.continue()}else if(page==='idee')voir()}}).catch(()=>{});
 async function reduire(f){const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,1200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(u)}}
-const beau=s=>e(s).replace(/ ([?!:;])/g,'\u00a0$1');
-const LOOKS=[['table','La table'],['cahier','Le cahier'],['couleurs','Les couleurs']];
-const PARENT={dossier:'bureau',nouveau:'bureau',fiche:'dossier',note:'dossier',noter:'dossier',montrer:'dossier',dec:'dossier',melange:'dossier',sujet:'dossier',reunion:'sujet'};
-let NT=null,brou='';
-const retour=()=>btn('retour','',{bureau:'Retour au bureau',dossier:'Retour au sujet',sujet:'Retour'}[PARENT[page]],'lien');
-const tete=(t,s)=>`<header>${retour()}<h1>${beau(t)}</h1>${s?`<p class="petit">${s}</p>`:''}</header>`;
-const chemin=d=>`<span class="chemin" aria-hidden="true">${[d.notes.length+d.pistes.length,d.pistes.length,d.v,d.dec].map(x=>`<i class="${x?'ok':''}"></i>`).join('')}</span>`;
-const etatP=y=>[ETATS[y.etat]+(y.etat===3&&y.raison?' : '+y.raison:''),bagage(y)].filter(Boolean).join(', ');
-const rangP=y=>`<button class="piste ${['','','gardee','aband'][y.etat]}" data-a="piste" data-v="${e(y.id)}"><span class="titre ${y.etat===3?'raye':''}">${e(y.t||'Piste sans nom')}</span><span class="info">${e(etatP(y))}</span></button>`;
+/* morceaux d'affichage */
+const texteQR=()=>`${D.q}\nUrgence : ${URG[D.urg]}${D.date?'\nOuverture : '+D.date:''}${D.resp?'\nResponsable : '+D.resp:''}\nRien de privé ici. On peut parfois deviner qui écrit.`;
+function qr(){const q=qrcode(0,'L');q.addData(unescape(encodeURIComponent(texteQR())),'Byte');q.make();return q.createSvgTag({cellSize:4,margin:16,scalable:true,alt:'QR code du sujet'})}
+const tete=(t,s)=>`<header>${btn('retour','','Retour','nu')}<h1>${beau(t)}</h1>${s?`<p class="petit">${s}</p>`:''}</header>`;
+const chemin=d=>{const n=d.etapes.length;return `<span class="chemin" aria-hidden="true">${[d.pistes.length+d.notes.length,d.pistes.some(y=>y.args.length),d.dec,n&&d.etapes.every(x=>x.fait)].map(x=>`<i class="${x?'ok':''}"></i>`).join('')}</span>`};
+const rangP=y=>`<button class="piste ${['','','gardee','aband'][y.etat]}" data-a="idee" data-v="${e(y.id)}"><span class="titre ${y.etat===3?'raye':''}">${beau(y.t||'Idée sans nom')}</span><span class="info">${e(etatP(y))}</span></button>`;
+const rangD=d=>{const s=desc(d.id),i=D.pistes.filter(y=>s.includes(y.dos)).length,n=D.notes.filter(y=>s.includes(y.dos)).length,t=etapesDe(d.id),k=s.length-1;
+  return `<button class="dos" style="--c:${teinte(d.id)}" data-a="entre" data-v="${e(d.id)}"><span class="titre">${beau(d.nom)}</span><span class="info">${[k&&pl(k,'sous-dossier'),pl(i,'idée'),n&&pl(n,'note'),t.length&&`${t.filter(x=>x.fait).length} sur ${pl(t.length,'étape')}`].filter(Boolean).join(', ')}</span></button>`};
+const infoE=x=>{const a=attend(x),r=x.ref&&nomR(x.ref);return `<span class="info">${e([quand(x.jour),x.qui,r].filter(Boolean).join(', '))}</span>${a&&!a.fait&&!x.fait?`<span class="info">Attend : ${e(a.quoi)}</span>`:''}${!x.fait&&x.jour&&x.jour<dans(0)?'<span class="alerte">En retard</span>':''}${a&&a.jour&&x.jour&&x.jour<a.jour?'<span class="alerte">Prévue avant ce qu\'elle attend</span>':''}`};
+const rangE=x=>`<div class="etape"><label><input type="checkbox" data-fait="${e(x.id)}" ${x.fait?'checked':''} aria-label="Fait : ${e(x.quoi)}"></label><button class="nu" data-a="etape" data-v="${e(x.id)}"><span class="titre ${x.fait?'raye':''}">${beau(x.quoi)}</span>${infoE(x)}</button></div>`;
+const suite=l=>{const x=prochaine(l);return x?`<div class="carte suite"><p class="petit">La prochaine étape</p><h2>${beau(x.quoi)}</h2><p>${e([quand(x.jour),x.qui].filter(Boolean).join(', '))}</p>${!x.fait&&x.jour&&x.jour<dans(0)?'<p class="alerte">En retard</p>':''}${btn('fait',x.id,"C'est fait",'fort')}</div>`:''};
+const rangA=(a,m)=>`<div class="arg"><b class="${a.sens?'pour':'contre'}">${a.sens?'Pour':'Contre'}</b><div>${e(a.t)}${a.preuve?`<p class="petit">Preuve : ${e(a.preuve)}</p>`:''}${a.par?`<p class="petit">${e(a.par)}</p>`:''}${m?btn('otea',a.id,'Enlever','nu'):''}</div></div>`;
+const sur=u=>/^https?:\/\/[^\s]+$/i.test(u);
+const liensDe=r=>D.liens.filter(l=>l.a===r||l.b===r);
+const rangL=(l,m)=>`<div class="ligne"><div><strong>${e(nomR(l.a))}</strong><br>${LIENS[l.k]}<br><strong>${e(nomR(l.b))}</strong></div>${m?btn('otel',l.id,'Enlever'):''}</div>`;
+const rangW=(w,m)=>`<div class="ligne"><div><a href="${e(w.url)}" target="_blank" rel="noopener noreferrer">${e(w.nom||w.url)}</a>${w.ref&&nomR(w.ref)?`<p class="petit">${e(nomR(w.ref))}</p>`:''}</div>${m?btn('otew',w.id,'Enlever'):''}</div>`;
+const chapeau=()=>{const f=lignee(F);return `<header><div class="fil">${btn('va','bureau','Bureau','nu')}${F?`<span>›</span>${btn('entre','','Le sujet','nu')}`:''}${f.slice(0,-1).map(d=>`<span>›</span>${btn('entre',d.id,e(d.nom),'nu')}`).join('')}</div>
+  <h1>${beau(F?f[f.length-1].nom:D.q)}</h1><p class="petit">${F?beau(D.q):[URG[D.urg],D.resp&&e(D.resp),D.date&&e(D.date),D.de&&'version de '+e(D.de)].filter(Boolean).join(', ')}</p></header>
+  <div class="onglets">${[['dossier','Dossier'],['args','Pour ou contre'],['etapes','Étapes'],['liens','Liens']].map(([k,t])=>`<button data-a="onglet" data-v="${k}" ${page===k?'aria-current="page"':''}>${t}</button>`).join('')}</div>`};
+const choisis=()=>[D.notes.filter(x=>x.montre&&!x.raye),D.pistes.filter(x=>x.montre)];
+const etiquette=()=>{const [n,p]=choisis();return `<div class="carte etiquette"><p class="pastille">${URG[D.urg]}</p><h2>${beau(D.q)}</h2>
+  <p>${D.resp?'Responsable : '+e(D.resp)+'<br>':''}Partagé par : ${e(S.moi||'ton prénom')}<br>Le ${jour()}, version ${D.v+1}<br>Dedans : ${[pl(p.length,'idée'),pl(n.length,'note'),D.mE&&D.etapes.length&&pl(D.etapes.length,'étape'),D.dec&&D.dec.montre&&'la décision'].filter(Boolean).join(', ')}</p></div>`};
 const V={
 bureau:()=>`<h1>${S.look==='table'?'Sur ma table':'Mon bureau'}</h1><p role="status" ${msg?'':'hidden'}>${e(msg)}</p>
-  <div class="liste">${[...S.sujets].sort((a,b)=>(!!a.dec-!!b.dec)||b.urg-a.urg).map(d=>`<button class="sujet u${d.urg} ${d.dec?'fini':''}" data-a="ouvre" data-v="${e(d.id)}"><span class="pastille">${d.dec?'Décidé':URG[d.urg]}</span><span class="titre">${beau(d.q)}</span><span class="info">${d.dec?e(titreDec(d)):`${d.de?'Version '+d.v0+' de '+e(d.de)+'. ':d.resp?e(d.resp)+'. ':''}${pl(d.pistes.length,'piste')}, ${pl(d.notes.length,'note')}`}</span>${chemin(d)}</button>`).join('')||'<p>Rien ici pour l\'instant. Pose ton premier sujet.</p>'}</div>
+  <div class="liste">${[...S.sujets].sort((a,b)=>b.urg-a.urg).map(d=>{const f=d.etapes.filter(x=>x.fait).length;return `<button class="sujet u${d.urg}" data-a="ouvre" data-v="${e(d.id)}"><span class="pastille">${URG[d.urg]}${d.dec?', décidé':''}</span><span class="titre">${beau(d.q)}</span><span class="info">${d.de?'Version '+d.v0+' de '+e(d.de)+'. ':d.resp?e(d.resp)+'. ':''}${[d.dossiers.length&&pl(d.dossiers.length,'dossier'),pl(d.pistes.length,'idée'),d.etapes.length&&`${f} sur ${pl(d.etapes.length,'étape')}`].filter(Boolean).join(', ')}</span>${chemin(d)}</button>`}).join('')||'<p>Rien ici pour l\'instant. Pose ton premier sujet.</p>'}</div>
+  ${S.sujets.some(d=>d.sid==='exemple-velos')?'':btn('zele','',"Voir l'exemple d'un sujet très travaillé")}
   <fieldset class="etats"><legend>L'habit de Tata</legend>${LOOKS.map(([k,t])=>`<button data-a="look" data-v="${k}" aria-pressed="${S.look===k}">${t}</button>`).join('')}</fieldset>
   <p class="petit">Essai. Tout reste dans ce téléphone, sauf ce que tu partages.</p>`,
 nouveau:()=>`${tete('Nouveau sujet')}<div class="carte">${champ('La question','nq','',3,140)}${btn('neuf','','Poser sur mon bureau','fort')}</div>`,
-dossier:()=>{const g=[...new Set(D.pistes.map(y=>y.morceau))],n=D.notes;return `${tete(D.q,[URG[D.urg],D.resp&&e(D.resp),D.date&&e(D.date),D.de&&'version de '+e(D.de)].filter(Boolean).join(', '))}${chemin(D)}
-  ${D.dec?`<div class="carte choisie"><p class="petit">Décidé le ${e(D.dec.jour)}${D.dec.par?', par '+e(D.dec.par):''}</p><h2>${e(titreDec(D))}</h2>${D.dec.txt?`<p>${e(D.dec.txt)}</p>`:''}${btn('va','dec','Écrire ou annuler la décision')}</div>`:''}
-  ${D.pistes.length?g.map(m=>`<h2>${e(m||(g.length>1?'Autres pistes':'Les pistes'))}</h2><div class="liste">${D.pistes.filter(y=>y.morceau===m).map(rangP).join('')}</div>`).join(''):'<p>Appuie sur « Noter » pour jeter ta première idée.</p>'}
-  ${D.pistes.length>1?btn('va','melange','Mélanger deux pistes','lien'):''}
+dossier:()=>{const id=D.pistes.filter(y=>y.dos===F),n=D.notes.filter(x=>x.dos===F),s=sousD(F);return `${chapeau()}
+  ${!F&&D.dec?`<div class="carte choisie"><p class="petit">Décidé le ${e(D.dec.jour)}${D.dec.par?', par '+e(D.dec.par):''}</p><h2>${beau(titreDec(D))}</h2>${D.dec.txt?`<p>${e(D.dec.txt)}</p>`:''}${btn('va','dec','Ouvrir la décision')}</div>`:''}
+  ${suite(etapesDe(F))}
+  ${s.length?`<h2>${F?'Sous-dossiers':'Dossiers'}</h2><div class="sousliste">${s.map(rangD).join('')}</div>`:''}
+  ${btn('va','sousd',F?'Ajouter un sous-dossier':'Ajouter un dossier')}
+  <h2>${s.length&&!F?'Idées sans dossier':'Idées'}</h2>${id.length?`<div class="liste">${id.map(rangP).join('')}</div>`:'<p>Aucune ici. Appuie sur « Noter ».</p>'}
   ${n.length?`<h2>Le vrac</h2><div class="bouts">${[...n].reverse().map(x=>`<button class="bout" data-a="note" data-v="${e(x.id)}"><span class="${x.raye?'raye':''}">${e(x.t)}</span></button>`).join('')}</div>`:''}
-  ${btn('va','sujet','La question, l\'urgence et le QR','lien')}`},
-noter:()=>`${tete('Noter')}<div class="carte">${champ('Jette ce qui te vient','nv',brou,5,500)}<div class="actions">${btn('jeter','','Garder dans le vrac','fort')}${btn('plusp','','En faire une piste')}</div></div>`,
-note:()=>`${tete('Une note')}<div class="carte"><p class="${NT.raye?'raye':''}">${e(NT.t)}</p>${qui(NT)}<div class="actions">${NT.raye?'':btn('monte',NT.id,'En faire une piste','fort')}${btn('raye',NT.id,NT.raye?'Remettre':'Rayer')}</div></div>`,
-fiche:()=>`${tete("Fiche d'une piste")}${qui(P)}
-  <div class="carte">${champ("L'idée",'t',P.t,2)}${champ('Le pour','pour',P.pour,3)}${champ('Le contre','contre',P.contre,3)}${champ('Le petit essai','essai',P.essai,3)}${champ('Morceau du projet, si le sujet est gros','morceau',P.morceau)}</div>
-  <div class="carte"><fieldset class="etats"><legend>Où ça en est</legend>${ETATS.map((t,i)=>`<button data-a="etat" data-v="${i}" aria-pressed="${P.etat===i}">${t}</button>`).join('')}</fieldset>${P.etat===3?champ('Pourquoi on abandonne','raison',P.raison,2):''}${P.etat===2&&!(D.dec&&D.dec.id===P.id)?btn('tranche',P.id,"C'est décidé, on prend celle-ci",'fort'):''}</div>${bag(P)}`,
-dec:()=>{const x=D.dec,y=D.pistes.find(z=>z.id===x.id);return `${tete('La décision',e(x.jour)+(x.par?', par '+e(x.par)+(x.moi?', retouchée par toi':''):''))}<div class="carte"><h2>${e(titreDec(D))}</h2>${y&&y.etat!==2?'<p class="alerte">Attention : cette piste n\'est plus « gardée ».</p>':''}${champ('Ce qui est décidé, en une phrase','dectxt',x.txt,3,200)}${btn('otedec','','Annuler la décision')}</div>`},
-melange:()=>`${tete('Mélanger deux pistes','Les deux premières restent. Une troisième naît.')}<div class="carte">${D.pistes.map(y=>`<label class="case"><input type="checkbox" data-mel="${e(y.id)}" ${mel.includes(y.id)?'checked':''}><span>${e(y.t)}</span></label>`).join('')}<button class="fort" data-a="mel" ${mel.length===2?'':'disabled'}>Mélanger</button></div>`,
-montrer:()=>{const [n,p]=choisis(),dc=D.dec&&D.dec.montre,coche=(id,on,t,s)=>`<label class="case"><input type="checkbox" data-montre="${e(id)}" ${on?'checked':''}><span>${e(t)}${s?`<br><span class="petit">${e(s)}</span>`:''}</span></label>`,nn=D.notes.filter(x=>!x.raye);
+  ${F?btn('va','reglage','Renommer ou déplacer ce dossier','nu'):btn('va','sujet','La question, l\'urgence et le QR','nu')}${D.pistes.length>1?btn('va','melange','Mélanger deux idées','nu'):''}`},
+args:()=>{const s=desc(F),l=D.pistes.filter(y=>s.includes(y.dos));return `${chapeau()}${l.length?l.map(y=>`<div class="carte"><h2 class="${y.etat===3?'raye':''}">${beau(y.t)}</h2><p class="petit">${e([y.dos&&nomD(y.dos),ETATS[y.etat]].filter(Boolean).join(', '))}</p>${y.args.length?`<div>${[...y.args].sort((a,b)=>b.sens-a.sens).map(a=>rangA(a)).join('')}</div>`:'<p>Pas encore d\'argument.</p>'}${btn('idee',y.id,'Argumenter cette idée')}</div>`).join(''):'<p>Aucune idée ici pour l\'instant.</p>'}`},
+etapes:()=>{const l=etapesDe(F),f=l.filter(x=>x.fait).length;return `${chapeau()}
+  ${l.length?`<div><p>${f?pl(f,'étape')+(f>1?' faites':' faite'):'Aucune étape faite'} sur ${l.length}</p><div class="jauge"><i style="width:${Math.round(f/l.length*100)}%"></i></div></div>`:'<p>Aucune étape. Quelle est la toute première chose à faire ?</p>'}
+  ${suite(l)}${l.length?`<div class="carte">${ordre(l).map(rangE).join('')}</div>`:''}
+  <div class="carte">${neufch('Nouvelle étape','equoi')}${btn('plusE',F?'d:'+F:'','Ajouter','fort')}</div>`},
+liens:()=>{const s=desc(F),ok=r=>!F||s.includes(dosR(r)),l=D.liens.filter(x=>ok(x.a)||ok(x.b)),w=D.web.filter(x=>!F||x.ref&&ok(x.ref)),o=optR();return `${chapeau()}
+  <h2>Ce qui se tient</h2>${l.length?`<div class="carte">${l.map(x=>rangL(x,1)).join('')}</div>`:'<p>Rien n\'est encore relié.</p>'}
+  ${o.length>1?`<div class="carte">${choix('Relier','data-n="la"',o,F?'d:'+F:o[0][0])}${choix('Comment','data-n="lk"',LIENS.map((t,i)=>[String(i),t]),'0')}${choix('À','data-n="lb"',o,o[1][0])}${btn('plusL','','Relier','fort')}</div>`:''}
+  <h2>Sur internet</h2>${w.length?`<div class="carte">${w.map(x=>rangW(x,1)).join('')}</div>`:''}
+  <div class="carte">${neufch('Nom','wn')}${neufch('Adresse, qui commence par https://','wu','url')}${choix('Pour quoi','data-n="wr"',[['','Tout le sujet'],...o],F?'d:'+F:'')}${btn('plusW','','Garder ce lien')}</div><p role="status">${e(msg)}</p>`},
+sousd:()=>`${tete(F?'Nouveau sous-dossier':'Nouveau dossier',F?'Dans : '+e(nomD(F)):'')}<div class="carte">${neufch('Son nom','dn')}${btn('plusD','','Créer','fort')}</div>`,
+reglage:()=>`${tete('Ce dossier')}<div class="carte">${champ('Son nom','dnom',dosN(F).nom)}${choix('Il se trouve dans','data-c="dpar"',optD(F),dosN(F).parent)}${btn('oteD','','Enlever ce dossier')}<p class="petit">Ce qu'il contient remonte d'un étage, rien n'est perdu.</p></div>`,
+noter:()=>`${tete('Noter',F?'Dans : '+e(nomD(F)):'')}<div class="carte">${champ('Jette ce qui te vient','nv',brou,5,500)}<div class="deux">${btn('jeter','','Garder dans le vrac')}${btn('plusp','','En faire une idée','fort')}</div></div>`,
+note:()=>`${tete('Une note')}<div class="carte"><p class="${NT.raye?'raye':''}">${e(NT.t)}</p>${qui(NT)}${choix('Rangée dans','data-c="ndos"',optD(),NT.dos)}<div class="deux">${btn('raye',NT.id,NT.raye?'Remettre':'Rayer')}${NT.raye?'':btn('monte',NT.id,'En faire une idée','fort')}</div></div>`,
+idee:()=>{const y=P,r='i:'+y.id,c=compte(y.chiffres),t=D.etapes.filter(x=>x.ref===r),l=liensDe(r),w=D.web.filter(x=>x.ref===r);return `${tete('Une idée',e(nomD(y.dos)))}${qui(y)}
+  <div class="carte">${champ("L'idée",'t',y.t,2)}${choix('Rangée dans','data-c="dos"',optD(),y.dos)}<fieldset class="etats"><legend>Où ça en est</legend>${ETATS.map((x,i)=>`<button data-a="etat" data-v="${i}" aria-pressed="${y.etat===i}">${x}</button>`).join('')}</fieldset>${y.etat===3?champ('Pourquoi on abandonne','raison',y.raison,2):''}${y.etat===2&&!(D.dec&&D.dec.id===y.id)?btn('tranche',y.id,"C'est décidé, on prend celle-ci",'fort'):''}</div>
+  <h2>Les arguments</h2><div class="carte">${y.args.length?`<div>${[...y.args].sort((a,b)=>b.sens-a.sens).map(a=>rangA(a,1)).join('')}</div>`:''}${neufch('Un argument','at')}${neufch('La preuve, si tu en as une','ap')}<div class="deux">${btn('plusA','1','Pour')}${btn('plusA','0','Contre')}</div></div>
+  <h2>Les étapes de cette idée</h2><div class="carte">${ordre(t).map(rangE).join('')}${neufch('Quoi faire','equoi')}${btn('plusE',r,"Ajouter l'étape")}</div>
+  ${pli('es','Le petit essai'+(y.essai?' (écrit)':''),champ('Comment vérifier sans tout construire ?','essai',y.essai,3))}
+  ${pli('ch','Chiffres'+(y.chiffres.length?` (reste ${euro(c.reste)})`:''),y.chiffres.map(x=>`<div class="ligne"><div>${e(x.quoi)}</div><b>${x.sens?'+':'−'} ${euro(x.nb)}</b>${btn('oteb','chiffres:'+x.id,'Enlever')}</div>`).join('')
+    +(y.chiffres.length?`<p>Dépenses : ${euro(c.d)}<br>Rentrées : ${euro(c.g)}<br><strong>Reste : ${euro(c.reste)}</strong></p>`:'')+neufch('Quoi','quoi')+neufch('Combien, en euros','nb','text','inputmode="decimal"')+`<div class="deux">${btn('chiffre','0','Dépense')}${btn('chiffre','1','Rentrée')}</div>`)}
+  ${pli('ph','Photos'+(y.photos.length?` (${y.photos.length})`:''),y.photos.map(x=>`${PH.has(x.id)?`<img src="${PH.get(x.id)}" alt="${e(x.leg||'Photo sans légende')}">`:'<p>Photo introuvable sur ce téléphone.</p>'}<label>Légende<input type="text" data-leg="${e(x.id)}" maxlength="100" value="${e(x.leg)}"></label>${btn('oteb','photos:'+x.id,'Enlever la photo')}`).join('')
+    +`<label class="bouton">Ajouter une photo<input type="file" id="photo" accept="image/*"></label><p class="petit">La photo est réduite, et le lieu de prise de vue est retiré.</p>`)}
+  ${pli('li','Liens'+(l.length+w.length?` (${l.length+w.length})`:''),l.map(x=>rangL(x)).join('')+w.map(x=>rangW(x)).join('')+btn('versL','','Relier ou ajouter un lien'))}<p role="status">${e(msg)}</p>`},
+etape:()=>{const no=suitesDe(E.id);return `${tete('Une étape')}<div class="carte">${champ('Quoi faire','quoi',E.quoi,2,200)}<label>Pour quand<input type="date" data-c="jour" value="${e(E.jour)}"></label>${champ('Qui','qui',E.qui)}${choix('Elle attend','data-c="apres"',[['','Rien, on peut la commencer'],...ordre(D.etapes).filter(x=>!no.includes(x.id)).map(x=>[x.id,x.quoi])],E.apres)}${choix('Elle fait partie de','data-c="ref"',[['','Tout le sujet'],...optR()],E.ref)}
+  <label class="case"><input type="checkbox" data-fait="${e(E.id)}" ${E.fait?'checked':''}><span>C'est fait</span></label>${btn('oteE','','Enlever cette étape')}</div>`},
+dec:()=>{const x=D.dec,y=D.pistes.find(z=>z.id===x.id);return `${tete('La décision',e(x.jour)+(x.par?', par '+e(x.par)+(x.moi?', retouchée par toi':''):''))}<div class="carte"><h2>${beau(titreDec(D))}</h2>${y&&y.etat!==2?'<p class="alerte">Attention : cette idée n\'est plus « gardée ».</p>':''}${champ('Ce qui est décidé, en une phrase','dectxt',x.txt,3,200)}${btn('otedec','','Annuler la décision')}</div>${y&&y.args.length?`<h2>Les arguments</h2><div class="carte"><div>${y.args.map(a=>rangA(a)).join('')}</div></div>`:''}`},
+melange:()=>`${tete('Mélanger deux idées','Les deux premières restent. Une troisième naît.')}<div class="carte">${D.pistes.map(y=>`<label class="case"><input type="checkbox" data-mel="${e(y.id)}" ${mel.includes(y.id)?'checked':''}><span>${e(y.t)}</span></label>`).join('')}<button class="fort" data-a="mel" ${mel.length===2?'':'disabled'}>Mélanger</button></div>`,
+montrer:()=>{const [n,p]=choisis(),dc=D.dec&&D.dec.montre,k=(id,on,t,s)=>`<label class="case"><input type="checkbox" data-montre="${e(id)}" ${on?'checked':''}><span>${e(t)}${s?`<br><span class="petit">${e(s)}</span>`:''}</span></label>`,nn=D.notes.filter(x=>!x.raye),tout=[...D.pistes,...nn];
   return `${tete('Montrer','Coche ce qui part. Le reste ne quitte pas ton téléphone.')}
-  ${D.dec||D.pistes.length||nn.length?`<div class="carte">${D.dec?coche('dec',dc,titreDec(D),'La décision'):''}${D.pistes.map(y=>coche(y.id,y.montre,y.t,etatP(y))).join('')}${nn.map(x=>coche(x.id,x.montre,x.t,'Note du vrac')).join('')}</div>`:"<p>Rien à montrer pour l'instant.</p>"}
-  ${n.length||p.length||dc?`<div class="carte">${champ('Mon prénom, écrit sur le fichier','moi',S.moi,0,40)}</div><h2>L'étiquette du fichier</h2><div id="etiq">${etiquette()}</div>${btn('partage','','Partager le fichier','fort')}`:''}<p role="status">${e(msg)}</p>`},
-sujet:()=>`${tete('La question')}<div class="carte"><h2 id="q">${e(D.q)}</h2><div class="qr">${qr()}</div><p class="petit">Ce QR contient le sujet en texte. Il marche sans internet.</p></div>
-  ${D.cree?`<div class="carte">${champ('La question','q',D.q,2,140)}${champ('Responsable','resp',D.resp,0,40)}${champ('Ouverture','date',D.date)}
-  <fieldset class="etats"><legend>Urgence</legend>${URG.map((t,i)=>`<button data-a="urg" data-v="${i}" aria-pressed="${D.urg===i}">${t}</button>`).join('')}</fieldset></div>`
+  ${tout.length||D.etapes.length?`<div class="deux">${btn('coche','1','Tout cocher')}${btn('coche','','Tout décocher')}</div>
+  <div class="carte">${D.dec?k('dec',dc,titreDec(D),'La décision'):''}${D.etapes.length?k('etapes',D.mE,'Toutes les étapes',pl(D.etapes.length,'étape')+', avec les prénoms et les dates'):''}${D.liens.length+D.web.length?k('liens',D.mL,'Les liens','Seulement entre les choses cochées'):''}</div>
+  ${[['',0],...arbre('',0).map(([d])=>[d.id])].map(([id])=>{const l=D.pistes.filter(y=>y.dos===id),m=nn.filter(y=>y.dos===id);return l.length+m.length?`<h2>${e(id?nomD(id):'Sans dossier')}</h2><div class="carte">${l.map(y=>k(y.id,y.montre,y.t,etatP(y))).join('')}${m.map(x=>k(x.id,x.montre,x.t,'Note du vrac')).join('')}</div>`:''}).join('')}`:"<p>Rien à montrer pour l'instant.</p>"}
+  ${n.length||p.length||dc||D.mE?`<div class="carte">${champ('Mon prénom, écrit sur le fichier','moi',S.moi,0,40)}</div><h2>L'étiquette du fichier</h2><div id="etiq">${etiquette()}</div>${btn('partage','','Partager le fichier','fort')}`:''}<p role="status">${e(msg)}</p>`},
+sujet:()=>`${tete('La question')}<div class="carte"><h2 id="q">${beau(D.q)}</h2><div class="qr">${qr()}</div><p class="petit">Ce QR contient le sujet en texte. Il marche sans internet.</p></div>
+  ${D.cree?`<div class="carte">${champ('La question','q',D.q,2,140)}${champ('Responsable','resp',D.resp,0,40)}${champ('Ouverture','date',D.date)}<fieldset class="etats"><legend>Urgence</legend>${URG.map((t,i)=>`<button data-a="urg" data-v="${i}" aria-pressed="${D.urg===i}">${t}</button>`).join('')}</fieldset></div>`
   :`<div class="carte"><p>${D.resp?'Responsable : '+e(D.resp)+'<br>':''}${D.date?'Ouverture : '+e(D.date)+'<br>':''}Urgence : ${URG[D.urg]}${D.resp?', mise par '+e(D.resp):''}</p></div>`}
-  ${D.demo?btn('va','reunion','Aller à la réunion (exemple)'):''}${btn('enleve','','Enlever ce sujet de mon bureau','lien')}`,
-reunion:()=>{const l=idees();return D.ouvert?`${tete(l.length+' idées, ouvertes ensemble')}`+l.map(x=>{const c=D.choix===x[1];return `<div class="carte ${c?'choisie':''}"><p class="petit">${e(x[0])}</p><h2>${e(x[1])}</h2>${c?"<p>Le groupe l'a choisie.</p>":btn('choix',x[1],'On a choisi celle-ci')}</div>`}).join('')
+  ${D.demo?btn('va','reunion','Aller à la réunion (exemple)'):''}${btn('enleve','','Enlever ce sujet de mon bureau','nu')}`,
+reunion:()=>{const l=AUTRES.map(x=>x.slice());if(D.phrase.trim())l.splice(D.place,0,[D.pseudo,D.phrase.trim()]);return D.ouvert?`${tete(l.length+' idées, ouvertes ensemble')}`+l.map(x=>{const c=D.choix===x[1];return `<div class="carte ${c?'choisie':''}"><p class="petit">${e(x[0])}</p><h2>${e(x[1])}</h2>${c?"<p>Le groupe l'a choisie.</p>":btn('choix',x[1],'On a choisi celle-ci')}</div>`}).join('')
   :`${tete('Ma phrase')}<div class="carte">${champ('Mon idée, en une phrase','phrase',D.phrase,3,140)}<p>Signé <strong>${e(D.pseudo)}</strong> <span class="petit">(pseudo tiré au sort)</span></p><label class="case"><input type="checkbox" data-b ${D.bagage?'checked':''}><span>J'ai du bagage. Je le sors si l'idée est choisie.</span></label></div>
   ${btn('ouvrir','','Tout ouvrir','fort')}<p class="petit">Cinq phrases sont des exemples. Ramasser celles des autres n'existe pas encore.</p>`}
 };
 /* le bouton retour du telephone remonte d'une page au lieu de quitter Tata */
-let garde=false;
+let garde=false;const ONG=['dossier','args','etapes','liens'];
 function voir(haut){
-  const h=document.documentElement;h.dataset.look=S.look;h.dataset.page=page;h.dataset.u=D?D.urg:'';
+  const h=document.documentElement;h.dataset.look=S.look;h.dataset.page=ONG.includes(page)?'dossier':page;h.dataset.u=D?D.urg:'';
   app.innerHTML=V[page]();
   document.getElementById('nav').innerHTML=page==='bureau'?btn('va','nouveau','Nouveau sujet','fort')+'<label class="bouton">Recevoir<input type="file" id="fichier" accept=".txt,text/plain"></label>'
-    :page==='dossier'?btn('va','noter','Noter','fort')+btn('va','montrer','Montrer'):'';
-  barre.hidden=page!=='bureau'&&page!=='dossier';
+    :ONG.includes(page)?btn('va','noter','Noter','fort')+btn('va','montrer','Montrer'):'';
+  barre.hidden=page!=='bureau'&&!ONG.includes(page);
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(h).getPropertyValue('--barre').trim();
   if(page!=='bureau'&&!garde){history.pushState({tata:1},'');garde=true}
   if(haut)scrollTo(0,0);
 }
-function remonter(){page=PARENT[page]||'bureau';msg='';if(page==='bureau')D=null;voir(1)}
-addEventListener('popstate',()=>{garde=false;if(page!=='bureau')remonter()});
+function aller(p){pile.push({page,F,P,E,NT,y:scrollY});page=p;msg='';voir(1)}
+function remonter(){const x=pile.pop();msg='';if(!x||!D){page='bureau';D=null;F='';pile=[];return voir(1)}
+  ({page,F,P,E,NT}=x);if(page==='bureau'){D=null;F=''}
+  if(D&&(F&&!dosN(F)||page==='idee'&&!D.pistes.includes(P)||page==='etape'&&!D.etapes.includes(E)||page==='note'&&!D.notes.includes(NT)||page==='dec'&&!D.dec))return remonter();
+  voir();scrollTo(0,x.y)}
+addEventListener('popstate',()=>{garde=false;if(page!=='bureau'){remonter();garder()}});
 const lire=c=>app.querySelector(`[data-c="${c}"]`).value.trim();
 const neuve=c=>app.querySelector(`[data-n="${c}"]`).value.trim();
-const trouve=id=>D.notes.find(x=>x.id===id)||D.pistes.find(x=>x.id===id);
-function fiche(y){P=y;plis=new Set();msg='';page='fiche';voir(1)}
+const dire=t=>{msg=t;const x=app.querySelector('[role=status]');if(x){x.hidden=false;x.textContent=t}};
 /* le fichier : d'abord lisible par tout le monde, puis une ligne pour Tata */
 function fichier(){
-  const [n,p]=choisis(),v=D.v+1,sort=x=>({id:x.id,t:x.t,par:x.par||S.moi,ret:x.moi?[...x.ret.filter(r=>r!==S.moi),S.moi]:x.ret});
-  const o={tata:1,sid:D.sid,q:D.q,urg:D.urg,resp:D.resp,date:D.date,de:S.moi,v,...(D.dec&&D.dec.montre?{choix:titreDec(D),choixId:D.dec.id,choixTxt:D.dec.txt,choixJour:D.dec.jour,choixPar:D.dec.par&&!D.dec.moi?D.dec.par:S.moi}:{}),notes:n.map(sort),pistes:p.map(y=>({...sort(y),pour:y.pour,contre:y.contre,essai:y.essai,etat:y.etat,raison:y.raison,morceau:y.morceau,chiffres:y.chiffres,etapes:y.etapes,photos:y.photos.filter(x=>PH.has(x.id)).map(x=>({leg:x.leg,img:PH.get(x.id)}))}))};
-  const t=['SUJET : '+D.q,'URGENCE : '+URG[D.urg],D.resp&&'RESPONSABLE : '+D.resp,'PARTAGÉ PAR : '+S.moi,`LE : ${jour()}, version ${v}`,`DEDANS : ${pl(p.length,'piste')}, ${pl(n.length,'note')}${o.choix?', la décision':''}`,'',
-    o.choix&&`DÉCISION : ${o.choix}${o.choixTxt?'\n  '+o.choixTxt:''}\n  Le ${o.choixJour}, par ${o.choixPar}\n`,
-    ...o.pistes.map(y=>[`PISTE : ${y.t} (${ETATS[y.etat]})`,y.morceau&&'  Morceau : '+y.morceau,y.pour&&'  Pour : '+y.pour,y.contre&&'  Contre : '+y.contre,y.essai&&'  Essai : '+y.essai,y.raison&&'  Pourquoi abandonnée : '+y.raison,...y.chiffres.map(c=>`  ${c.sens?'Rentrée':'Dépense'} : ${c.quoi}, ${euro(c.nb)}`),y.chiffres.length&&'  Reste : '+euro(compte(y).reste),...ordre(y).map(x=>{const a=y.etapes.find(z=>z.id===x.apres);return `  Étape : ${quand(x.jour)}, ${x.quoi}${a?' (après « '+a.quoi+' »)':''}`}),y.photos.length&&`  Photos : ${y.photos.length}, à voir dans Tata`,'  De : '+y.par].filter(Boolean).join('\n')+'\n'),
-    ...o.notes.map(x=>`NOTE : ${x.t}\n  De : ${x.par}\n`)].filter(x=>x!==false&&x!==undefined).join('\n');
-  const net=(x,l)=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,l);
-  const nom=`Tata_${net(D.q,40)||'sujet'}_${net(S.moi,20)||'moi'}_v${v}.txt`;
-  return new File([t+'\n\n'+MARQUE+'\n'+JSON.stringify(o)+'\n'],nom,{type:'text/plain'})}
+  const [n,p]=choisis(),v=D.v+1,tri=x=>({id:x.id,t:x.t,dos:x.dos,par:x.par||S.moi,ret:x.moi?[...x.ret.filter(r=>r!==S.moi),S.moi]:x.ret}),dc=D.dec&&D.dec.montre;
+  const et=D.mE?D.etapes:[],garde=new Set();[...n,...p].forEach(x=>lignee(x.dos).forEach(d=>garde.add(d.id)));et.forEach(x=>{if(x.ref[0]==='d')lignee(x.ref.slice(2)).forEach(d=>garde.add(d.id))});
+  const ok=r=>r[0]==='d'?garde.has(r.slice(2)):p.some(y=>y.id===r.slice(2)),texte=(y,s)=>y.args.filter(a=>a.sens===s).map(a=>a.t).join(' ');
+  const o={tata:1,sid:D.sid,q:D.q,urg:D.urg,resp:D.resp,date:D.date,de:S.moi,v,...(dc?{choix:titreDec(D),choixId:D.dec.id,choixTxt:D.dec.txt,choixJour:D.dec.jour,choixPar:D.dec.par&&!D.dec.moi?D.dec.par:S.moi}:{}),
+    dossiers:D.dossiers.filter(d=>garde.has(d.id)),notes:n.map(tri),
+    pistes:p.map(y=>({...tri(y),args:y.args.map(a=>({...a,par:a.par||S.moi})),pour:texte(y,1),contre:texte(y,0),essai:y.essai,etat:y.etat,raison:y.raison,chiffres:y.chiffres,photos:y.photos.filter(x=>PH.has(x.id)).map(x=>({leg:x.leg,img:PH.get(x.id)}))})),
+    plan:et.map(x=>({...x,ref:x.ref&&ok(x.ref)?x.ref:''})),liens:D.mL?D.liens.filter(l=>ok(l.a)&&ok(l.b)):[],web:D.mL?D.web.filter(w=>!w.ref||ok(w.ref)):[]};
+  const bloc=y=>[`IDÉE : ${y.t} (${ETATS[y.etat]})`,...[...y.args].sort((a,b)=>b.sens-a.sens).map(a=>`  ${a.sens?'Pour':'Contre'} : ${a.t}${a.preuve?' (preuve : '+a.preuve+')':''}`),y.essai&&'  Essai : '+y.essai,y.raison&&'  Pourquoi abandonnée : '+y.raison,...y.chiffres.map(c=>`  ${c.sens?'Rentrée':'Dépense'} : ${c.quoi}, ${euro(c.nb)}`),y.chiffres.length&&'  Reste : '+euro(compte(y.chiffres).reste),y.photos.length&&`  Photos : ${y.photos.length}, à voir dans Tata`,'  De : '+y.par].filter(Boolean).join('\n')+'\n';
+  const l=['SUJET : '+D.q,'URGENCE : '+URG[D.urg],D.resp&&'RESPONSABLE : '+D.resp,'PARTAGÉ PAR : '+S.moi,`LE : ${jour()}, version ${v}`,`DEDANS : ${[pl(p.length,'idée'),pl(n.length,'note'),et.length&&pl(et.length,'étape'),dc&&'la décision'].filter(Boolean).join(', ')}`,'',
+    dc&&`DÉCISION : ${o.choix}${o.choixTxt?'\n  '+o.choixTxt:''}\n  Le ${o.choixJour}, par ${o.choixPar}\n`,
+    ...['',...arbre('',0).map(([d])=>d.id)].flatMap(id=>{const a=o.pistes.filter(y=>y.dos===id),b=o.notes.filter(y=>y.dos===id);return a.length+b.length?[id&&`--- ${nomD(id)} ---\n`,...a.map(bloc),...b.map(x=>`NOTE : ${x.t}\n  De : ${x.par}\n`)]:[]}),
+    et.length&&'ÉTAPES',...ordre(o.plan).map((x,i)=>{const a=o.plan.find(z=>z.id===x.apres);return `  ${i+1}. [${x.fait?'fait':'à faire'}] ${x.quoi}, ${quand(x.jour)}${x.qui?', '+x.qui:''}${a?' (après « '+a.quoi+' »)':''}`}),et.length&&' ',
+    o.liens.length+o.web.length&&'LIENS',...o.liens.map(x=>`  ${nomR(x.a)} ${LIENS[x.k]} ${nomR(x.b)}`),...o.web.map(w=>`  ${w.nom||'Lien'} : ${w.url}`)].filter(x=>typeof x==='string').join('\n');
+  const net=(x,k)=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,k);
+  return new File([l+'\n\n'+MARQUE+'\n'+JSON.stringify(o)+'\n'],`Tata_${net(D.q,40)||'sujet'}_${net(S.moi,20)||'moi'}_v${v}.txt`,{type:'text/plain'})}
+/* un fichier recu n'est jamais cru sur parole : chaque champ est verifie */
 async function recevoir(t){
   const i=t.lastIndexOf(MARQUE);if(i<0)throw 0;const o=JSON.parse(t.slice(i+MARQUE.length));if(o.tata!==1||!Array.isArray(o.notes)||!Array.isArray(o.pistes))throw 0;
-  const s=(x,l)=>typeof x==='string'?x.slice(0,l||500):'',k=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m?x:0;
-  const orig=x=>({id:s(x.id,40)||code(),par:s(x.par,40),ret:(Array.isArray(x.ret)?x.ret:[]).slice(0,20).map(r=>s(r,40)).filter(Boolean)});
-  const tab=x=>(Array.isArray(x)?x:[]).slice(0,100).filter(z=>z&&typeof z==='object'),attente=[];
+  const s=(x,l)=>typeof x==='string'?x.slice(0,l||500):'',k=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m?x:0,tab=(x,n)=>(Array.isArray(x)?x:[]).slice(0,n||100).filter(z=>z&&typeof z==='object'),attente=[],j=x=>/^\d{4}-\d\d-\d\d$/.test(x)?x:'';
+  const orig=x=>({id:s(x.id,40)||code(),par:s(x.par,40),dos:s(x.dos,40),ret:(Array.isArray(x.ret)?x.ret:[]).slice(0,20).map(r=>s(r,40)).filter(Boolean)});
+  const et=(x,ref)=>etape(s(x.quoi,200),{id:s(x.id,40)||code(),jour:j(x.jour),qui:s(x.qui,60),apres:s(x.apres,40),ref,fait:x.fait===true});
   const deja=S.sujets.some(d=>d.sid===o.sid);
-  const d=sujet(s(o.q)||'Sujet sans nom',{sid:s(o.sid,40)||code(),cree:false,urg:k(o.urg,2),resp:s(o.resp,60),date:s(o.date,60),de:s(o.de,40)||'quelqu\'un',v0:k(o.v,99999),
-    notes:o.notes.slice(0,500).map(x=>note(s(x.t),orig(x))),pistes:o.pistes.slice(0,500).map(y=>piste(s(y.t),{...orig(y),pour:s(y.pour,2000),contre:s(y.contre,2000),essai:s(y.essai,2000),etat:k(y.etat,3),raison:s(y.raison),morceau:s(y.morceau,60),
+  const d=sujet(s(o.q)||'Sujet sans nom',{sid:s(o.sid,40)||code(),cree:false,urg:k(o.urg,2),resp:s(o.resp,60),date:s(o.date,60),de:s(o.de,40)||"quelqu'un",v0:k(o.v,99999),
+    dossiers:tab(o.dossiers,300).map(x=>({id:s(x.id,40)||code(),nom:s(x.nom,60)||'Dossier',parent:s(x.parent,40)})),
+    notes:tab(o.notes,500).map(x=>note(s(x.t),orig(x))),
+    pistes:tab(o.pistes,500).map(y=>{const z={...idee(s(y.t),orig(y)),essai:s(y.essai,2000),etat:k(y.etat,3),raison:s(y.raison),
       chiffres:tab(y.chiffres).map(c=>({id:code(),quoi:s(c.quoi,100),nb:Number.isFinite(c.nb)?Math.abs(c.nb):0,sens:c.sens?1:0})),
-      etapes:tab(y.etapes).map(x=>({id:s(x.id,40)||code(),quoi:s(x.quoi,100),jour:/^\d{4}-\d\d-\d\d$/.test(x.jour)?x.jour:'',apres:s(x.apres,40)})),
-      photos:tab(y.photos).filter(x=>typeof x.img==='string'&&x.img.length<3e6&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img)).map(x=>{const id=code();attente.push(range(id,x.img));return {id,leg:s(x.leg,100)}})}))});
+      photos:tab(y.photos).filter(x=>typeof x.img==='string'&&x.img.length<3e6&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img)).map(x=>{const id=code();attente.push(range(id,x.img));return {id,leg:s(x.leg,100)}})};
+      if(Array.isArray(y.args))z.args=tab(y.args).map(a=>arg(a.sens?1:0,s(a.t),s(a.preuve,200),s(a.par,40)));
+      else{z.args=null;z.pour=s(y.pour,2000);z.contre=s(y.contre,2000);z.morceau=s(y.morceau,60);z.etapes=tab(y.etapes).map(x=>et(x,''))}
+      return z})});
+  norm(d);const ids=new Set(d.dossiers.map(x=>x.id)),idP=new Set(d.pistes.map(x=>x.id)),bon=r=>typeof r==='string'&&(r[0]==='d'?ids:idP).has(r.slice(2))&&/^[di]:/.test(r)?r:'';
+  for(const x of d.dossiers)if(!ids.has(x.parent)||x.parent===x.id)x.parent='';
+  for(const x of d.dossiers){const vu=new Set();let z=x;while(z&&!vu.has(z.id)){vu.add(z.id);z=d.dossiers.find(q=>q.id===z.parent)}if(z)x.parent=''}
+  for(const x of[...d.notes,...d.pistes])if(!ids.has(x.dos))x.dos='';
+  d.etapes.push(...tab(o.plan,500).map(x=>et(x,bon(x.ref))));for(const x of d.etapes){const vu=new Set();let z=x;while(z&&!vu.has(z.id)){vu.add(z.id);z=d.etapes.find(q=>q.id===z.apres)}if(z)x.apres=''}
+  d.liens=tab(o.liens,300).map(l=>({id:code(),a:bon(l.a),b:bon(l.b),k:k(l.k,3)})).filter(l=>l.a&&l.b);
+  d.web=tab(o.web,300).map(w=>({id:code(),nom:s(w.nom,200),url:s(w.url,1000),ref:bon(w.ref)})).filter(w=>sur(w.url));
   await Promise.all(attente);
   if(s(o.choix)){const y=d.pistes.find(z=>z.id===o.choixId)||d.pistes.find(z=>z.t===o.choix);d.dec={id:y?y.id:'',titre:s(o.choix),txt:s(o.choixTxt,200),jour:s(o.choixJour,60),par:s(o.choixPar,40)||d.de,moi:false,montre:false}}
   S.sujets.push(d);msg=`Reçu de ${d.de}. `+(deja?"Tu avais déjà ce sujet : les deux versions sont côte à côte, rien n'est écrasé.":"C'est ta copie, tu peux la retravailler.")}
 const A={
-  va(v){page=v;msg='';if(v==='melange')mel=[];voir(1)},
+  va(v){if(v==='bureau'){page='bureau';D=null;F='';pile=[];msg='';return voir(1)}if(v==='melange')mel=[];aller(v)},
   retour(){remonter()},
   look(v){S.look=v;voir();app.querySelector(`[data-a=look][data-v="${v}"]`).focus()},
-  ouvre(v){D=S.sujets.find(d=>d.id===v);page='dossier';msg='';voir(1)},
-  neuf(){const t=lire('nq');if(t){D=sujet(t);S.sujets.push(D);page='sujet';msg='';voir(1)}},
-  jeter(){const t=lire('nv');if(t){D.notes.push(note(t));brou='';page='dossier';voir(1)}},
-  note(v){NT=trouve(v);page='note';voir(1)},
+  zele(){S.sujets.push(zele());voir()},
+  ouvre(v){pile=[];const d=S.sujets.find(x=>x.id===v);pile.push({page:'bureau',F:'',y:scrollY});D=d;F='';page='dossier';msg='';voir(1)},
+  onglet(v){page=v;msg='';voir();app.querySelector(`[data-a=onglet][data-v="${v}"]`).focus({preventScroll:true})},
+  entre(v){pile.push({page,F,y:scrollY});F=v;page='dossier';msg='';voir(1)},
+  neuf(){const t=lire('nq');if(t){D=sujet(t);S.sujets.push(D);F='';pile=[{page:'bureau',F:'',y:0},{page:'dossier',F:'',y:0}];page='sujet';msg='';voir(1)}},
+  plusD(){const t=neuve('dn');if(t){const d={id:code(),nom:t.slice(0,60),parent:F};D.dossiers.push(d);remonter()}},
+  oteD(){const d=dosN(F);if(!confirm('Enlever ce dossier ? Ce qu\'il contient remonte d\'un étage.'))return;for(const x of sousD(F))x.parent=d.parent;for(const x of[...D.pistes,...D.notes])if(x.dos===F)x.dos=d.parent;
+    for(const x of[...D.etapes,...D.web])if(x.ref==='d:'+F)x.ref=d.parent?'d:'+d.parent:'';D.liens=D.liens.filter(l=>l.a!=='d:'+F&&l.b!=='d:'+F);D.dossiers=D.dossiers.filter(x=>x!==d);F=d.parent;page='dossier';pile=[{page:'bureau',F:'',y:0}];voir(1)},
+  jeter(){const t=lire('nv');if(t){D.notes.push(note(t,{dos:F}));brou='';remonter()}},
+  plusp(){const t=lire('nv');if(t){brou='';P=idee(t,{dos:F});D.pistes.push(P);page='idee';plis=new Set();voir(1)}},
+  note(v){pile.push({page,F,P,E,NT,y:scrollY});NT=trouve(v);page='note';msg='';voir(1)},
   raye(v){const x=trouve(v);x.raye=!x.raye;if(x.raye)x.montre=false;voir()},
-  monte(v){const x=trouve(v),y=piste(x.t,{par:x.par,ret:x.ret,moi:!!x.par,montre:x.montre});D.notes=D.notes.filter(z=>z!==x);D.pistes.push(y);fiche(y)},
-  piste(v){fiche(trouve(v))},
+  monte(v){const x=trouve(v);P=idee(x.t,{par:x.par,ret:x.ret,moi:!!x.par,montre:x.montre,dos:x.dos});D.notes=D.notes.filter(z=>z!==x);D.pistes.push(P);page='idee';plis=new Set();voir(1)},
+  idee(v){pile.push({page,F,P,E,NT,y:scrollY});P=trouve(v);plis=new Set();page='idee';msg='';voir(1)},
   etat(v){P.etat=+v;touche();voir();app.querySelector(`[data-a=etat][data-v="${v}"]`).focus()},
   urg(v){D.urg=+v;voir();app.querySelector(`[data-a=urg][data-v="${v}"]`).focus()},
-  tranche(v){if(D.dec&&!confirm('Remplacer la décision déjà prise ?'))return;D.dec={id:v,titre:trouve(v).t,txt:'',jour:jour(),par:'',moi:false,montre:false};page='dec';voir(1)},
-  otedec(){if(confirm('Annuler la décision ? Les pistes restent.')){D.dec=null;page='dossier';voir(1)}},
-  plusp(){const t=lire('nv');if(t){brou='';const y=piste(t);D.pistes.push(y);fiche(y)}},
-  mel(){const [a,b]=mel.map(trouve),j=k=>[a[k],b[k]].filter(Boolean).join(' ');const y=piste(a.t+' + '+b.t,{pour:j('pour'),contre:j('contre'),morceau:a.morceau===b.morceau?a.morceau:'',chiffres:[...a.chiffres,...b.chiffres].map(x=>({...x})),etapes:[...a.etapes,...b.etapes].map(x=>({...x})),photos:[...a.photos,...b.photos].map(x=>({...x}))});D.pistes.push(y);mel=[];fiche(y)},
+  plusA(v){const t=neuve('at');if(!t)return dire("Écris d'abord l'argument.");P.args.push(arg(+v,t,neuve('ap')));touche();msg='';voir();app.querySelector('[data-n=at]').focus()},
+  otea(v){P.args=P.args.filter(a=>a.id!==v);touche();voir()},
+  plusE(v){const t=neuve('equoi');if(!t)return app.querySelector('[data-n=equoi]').focus();const x=etape(t,{ref:v});D.etapes.push(x);A.etape(x.id)},
+  etape(v){pile.push({page,F,P,E,NT,y:scrollY});E=D.etapes.find(x=>x.id===v);page='etape';msg='';voir(1)},
+  fait(v){D.etapes.find(x=>x.id===v).fait=true;voir()},
+  oteE(){if(!confirm('Enlever cette étape ?'))return;for(const x of D.etapes)if(x.apres===E.id)x.apres=E.apres;D.etapes=D.etapes.filter(x=>x!==E);remonter()},
+  versL(){aller('liens')},
+  plusL(){const a=neuve('la'),b=neuve('lb'),k=+neuve('lk');if(a===b)return dire('Choisis deux choses différentes.');D.liens.push({id:code(),a,k,b});msg='';voir()},
+  otel(v){D.liens=D.liens.filter(x=>x.id!==v);voir()},
+  plusW(){let u=neuve('wu');if(u&&!/^[a-z]+:/i.test(u))u='https://'+u;if(!sur(u))return dire("Cette adresse n'a pas l'air d'un lien internet.");D.web.push({id:code(),nom:neuve('wn'),url:u,ref:neuve('wr')});msg='';voir()},
+  otew(v){D.web=D.web.filter(x=>x.id!==v);voir()},
+  tranche(v){if(D.dec&&!confirm('Remplacer la décision déjà prise ?'))return;D.dec={id:v,titre:trouve(v).t,txt:'',jour:jour(),par:'',moi:false,montre:false};aller('dec')},
+  otedec(){if(confirm('Annuler la décision ? Les idées restent.')){D.dec=null;remonter()}},
+  mel(){const [a,b]=mel.map(trouve),cp=k=>[...a[k],...b[k]].map(x=>({...x}));P=idee(a.t+' + '+b.t,{dos:a.dos===b.dos?a.dos:'',args:cp('args'),chiffres:cp('chiffres'),photos:cp('photos')});D.pistes.push(P);mel=[];page='idee';plis=new Set();voir(1)},
   chiffre(v){const q=neuve('quoi'),b=neuve('nb').replace(/[\s\u00a0\u202f€]/g,'').replace(',','.'),n=Number(b);
-    if(!q||!/^\d+(\.\d+)?$/.test(b)){msg='Il faut un nom et un nombre, par exemple 40 ou 12,50.';app.querySelector('[role=status]').textContent=msg;return}
-    P.chiffres.push({id:code(),quoi:q,nb:Math.round(n*100)/100,sens:+v});touche();msg='';voir()},
-  etape(){const q=neuve('equoi');if(!q)return;const a=app.querySelector('[data-n=apres]');P.etapes.push({id:code(),quoi:q,jour:neuve('jour'),apres:a?a.value:''});touche();msg='';voir()},
+    if(!q||!/^\d+(\.\d+)?$/.test(b))return dire('Il faut un nom et un nombre, par exemple 40 ou 12,50.');P.chiffres.push({id:code(),quoi:q,nb:Math.round(n*100)/100,sens:+v});touche();msg='';voir()},
   oteb(v){const [k,id]=v.split(':');P[k]=P[k].filter(x=>x.id!==id);touche();voir()},
+  coche(v){const o=!!v;for(const x of[...D.pistes,...D.notes])x.montre=o&&!x.raye;D.mE=o&&!!D.etapes.length;D.mL=o;if(D.dec)D.dec.montre=o;voir()},
   async partage(){
     if(!S.moi.trim()){msg="Écris d'abord ton prénom, pour l'étiquette.";voir();app.querySelector('[data-c=moi]').focus();return}
     S.moi=S.moi.trim();const f=fichier(),d=D;
-    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});msg='Fichier partagé.'}
-      else throw 0}
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});msg='Fichier partagé.'}else throw 0}
     catch(x){if(x&&x.name==='AbortError')return;
       const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);msg='Fichier enregistré dans tes téléchargements : '+f.name}
     d.v++;garder();voir()},
-  enleve(){if(confirm('Enlever ce sujet et tout ton travail dessus ?')){S.sujets=S.sujets.filter(d=>d!==D);D=null;page='bureau';msg='';voir(1)}},
+  enleve(){if(confirm('Enlever ce sujet et tout ton travail dessus ?')){S.sujets=S.sujets.filter(d=>d!==D);A.va('bureau')}},
   ouvrir(){D.ouvert=true;voir(1)},choix(v){D.choix=v;voir()}
 };
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&!b.disabled){A[b.dataset.a](b.dataset.v);garder()}});
 app.addEventListener('toggle',ev=>{const k=ev.target.dataset.pli;if(k)ev.target.open?plis.add(k):plis.delete(k)},true);
-app.addEventListener('change',async ev=>{const t=ev.target;if(t.id!=='photo'||!t.files[0])return;const y=P;msg='';
-  try{const img=await reduire(t.files[0]),id=code();y.photos.push({id,leg:''});if(y.par)y.moi=true;try{await range(id,img)}catch(x){msg="Photo ajoutée, mais ce téléphone n'a pas pu la garder pour la prochaine fois."}garder()}catch(x){msg="Cette photo n'a pas pu être lue."}voir()});
-document.addEventListener('change',async ev=>{const t=ev.target;if(t.id!=='fichier'||!t.files[0])return;
-  try{if(t.files[0].size>4e7)throw 0;await recevoir(await t.files[0].text());garder()}catch(x){msg="Ce fichier ne vient pas de Tata, ou il est abîmé."}voir()});
-app.addEventListener('input',ev=>{const t=ev.target,c=t.dataset.c;if(t.type==='file'||t.dataset.n)return;
+document.addEventListener('change',async ev=>{const t=ev.target;if(t.type!=='file'||!t.files[0])return;
+  if(t.id==='photo'){const y=P;msg='';try{const img=await reduire(t.files[0]),id=code();y.photos.push({id,leg:''});if(y.par)y.moi=true;try{await range(id,img)}catch(x){msg="Photo ajoutée, mais ce téléphone n'a pas pu la garder pour la prochaine fois."}garder()}catch(x){msg="Cette photo n'a pas pu être lue."}voir();return}
+  try{if(t.files[0].size>4e7)throw 0;await recevoir(await t.files[0].text());garder()}catch(x){msg="Ce fichier ne vient pas de Tata, ou il est abîmé."}voir(1)});
+app.addEventListener('input',ev=>{const t=ev.target,c=t.dataset.c,refaire=s=>{voir();const x=app.querySelector(s);if(x)x.focus()};if(t.type==='file'||t.dataset.n)return;
   if('b' in t.dataset)D.bagage=t.checked;
-  else if(t.dataset.montre){(t.dataset.montre==='dec'?D.dec:trouve(t.dataset.montre)).montre=t.checked;if(page==='montrer'){voir();app.querySelector(`[data-montre="${t.dataset.montre}"]`).focus()}}
+  else if(t.dataset.fait){D.etapes.find(x=>x.id===t.dataset.fait).fait=t.checked;refaire(`[data-fait="${t.dataset.fait}"]`)}
+  else if(t.dataset.montre){const m=t.dataset.montre;if(m==='etapes')D.mE=t.checked;else if(m==='liens')D.mL=t.checked;else(m==='dec'?D.dec:trouve(m)).montre=t.checked;refaire(`[data-montre="${m}"]`)}
   else if(t.dataset.mel){mel=t.checked?[...mel,t.dataset.mel]:mel.filter(x=>x!==t.dataset.mel);app.querySelector('[data-a=mel]').disabled=mel.length!==2}
   else if(t.dataset.leg){P.photos.find(x=>x.id===t.dataset.leg).leg=t.value;touche()}
   else if(c==='moi'){S.moi=t.value;document.getElementById('etiq').innerHTML=etiquette()}
-  else if(page==='sujet'){D[c]=t.value;app.querySelector('.qr').innerHTML=qr();if(c==='q')document.getElementById('q').textContent=t.value}
   else if(c==='nv')brou=t.value;
   else if(c==='dectxt'){D.dec.txt=t.value;if(D.dec.par)D.dec.moi=true}
   else if(c==='phrase')D.phrase=t.value;
-  else if(page==='fiche'){P[c]=t.value;touche()}
+  else if(c==='dnom')dosN(F).nom=t.value||'Dossier';
+  else if(c==='dpar')dosN(F).parent=t.value;
+  else if(c==='ndos')NT.dos=t.value;
+  else if(page==='sujet'){D[c]=t.value;app.querySelector('.qr').innerHTML=qr();if(c==='q')document.getElementById('q').textContent=t.value}
+  else if(page==='etape')E[c]=t.value;
+  else if(page==='idee'){P[c]=t.value;touche()}
   garder()});
-voir();
+garder();voir();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
