@@ -203,8 +203,8 @@ function zele(){
   const resp=idee("Une assurance pour l'association",{dos:assu.id,etat:1,args:[arg(1,'Couvre les bénévoles et les visiteurs'),arg(0,'Il faut la payer chaque année')]});
   const prix=idee('Chacun donne ce qu\'il veut',{dos:argent.id,args:[arg(1,'Personne n\'est refusé'),arg(0,'On ne sait pas combien va rentrer')],chiffres:[{id:code(),quoi:'Assurance',nb:180,sens:0},{id:code(),quoi:'Caisse à outils',nb:240,sens:0},{id:code(),quoi:'Dons espérés, 6 mois',nb:500,sens:1}]});
   const outils=idee('Demander des outils aux habitants',{dos:mat.id,args:[arg(1,'Gratuit, et ça fait connaître l\'atelier'),arg(0,'Qualité inégale')]});
-  const e1=etape("Demander l'accord écrit de la mairie",{jour:dans(-3),qui:'Marta',ref:'i:'+salle.id,fait:true}),e2=etape("Comparer deux assurances",{jour:dans(6),qui:'Karim',ref:'d:'+assu.id}),
-    e3=etape("Signer l'assurance",{jour:dans(16),qui:'Marta',ref:'i:'+resp.id,apres:e2.id}),e4=etape('Collecter les outils',{jour:dans(20),qui:'Sophie',ref:'i:'+outils.id}),
+  const e1=etape("Demander l'accord écrit de la mairie",{jour:dans(-3),qui:'Marta',ref:'i:'+salle.id,fait:true}),e2=etape("Comparer deux assurances",{jour:dans(6),qui:'Abdallah',ref:'d:'+assu.id}),
+    e3=etape("Signer l'assurance",{jour:dans(16),qui:'Marta',ref:'i:'+resp.id,apres:e2.id}),e4=etape('Collecter les outils',{jour:dans(20),qui:'Priya',ref:'i:'+outils.id}),
     e5=etape('Soirée d\'essai avec trois vélos',{jour:dans(27),qui:'Thomas',ref:'i:'+salle.id,apres:e3.id}),e6=etape("Ouvrir l'atelier",{jour:dans(45),qui:'Tous',apres:e5.id});
   return sujet('Comment ouvrir un atelier de réparation de vélos ?',{sid:'exemple-velos',urg:1,resp:'Marta',date:'',dossiers:[lieu,assu,argent,mat,gens],pistes:[salle,cour,resp,prix,outils],
     notes:[note('Et si on invitait quelqu\'un du métier une fois par mois ?',{dos:gens.id}),note('Trouver un nom qui donne envie.')],
@@ -215,8 +215,8 @@ let S,msg='';try{S=JSON.parse(localStorage.getItem(CLE))}catch(x){}
 if(!S||!Array.isArray(S.sujets))S={moi:'',sujets:[zele(),exemple()],n:2,look:'toto'};
 if(S.n!==2){try{localStorage.setItem(CLE+'-avant',JSON.stringify(S))}catch(x){}S.sujets=S.sujets.map(norm);S.n=2;S.look='toto'}
 for(const d of S.sujets)if(!Array.isArray(d.avis))d.avis=[];
-/* dans les deux exemples seulement, la responsable s'appelle Marta ; un vrai prenom ecrit ailleurs n'est pas touche */
-if(!S.marta){for(const d of S.sujets)if(/^exemple-/.test(d.sid)){const j=x=>x==='Ju'+'lie'?'Marta':x;d.resp=j(d.resp);for(const x of d.etapes||[])x.qui=j(x.qui)}S.marta=1}
+/* dans les deux exemples seulement, les prenoms ont change ; un vrai prenom ecrit ailleurs n'est pas touche */
+if(S.marta!==2){for(const d of S.sujets)if(/^exemple-/.test(d.sid)){const j=x=>({Julie:'Marta',Karim:'Abdallah',Sophie:'Priya'})[x]||x;d.resp=j(d.resp);for(const x of d.etapes||[])x.qui=j(x.qui)}S.marta=2}
 if(!LOOKS.some(l=>l[0]===S.look))S.look='toto';
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(x){msg="Ce téléphone n'a pas pu enregistrer."}};
 /* D sujet ouvert, F dossier ouvert ('' = tout le sujet), P idee, E etape, NT note */
