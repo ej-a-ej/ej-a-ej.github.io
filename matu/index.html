@@ -191,7 +191,7 @@ function norm(d){
     if(Array.isArray(y.etapes))for(const x of y.etapes)d.etapes.push(etape(x.quoi,{id:x.id,jour:x.jour||'',apres:x.apres||'',ref:'i:'+z.id}));
     delete z.pour;delete z.contre;delete z.morceau;delete z.etapes;return z});
   return d}
-const exemple=()=>norm(sujet('Comment utiliser AMUDDU sans savoir lire ?',{demo:true,sid:'exemple-amuddu',cree:false,urg:1,resp:'Julie',date:'Samedi 9 janvier, 18 h',phrase:'',pseudo:PSEUDOS[hasard(PSEUDOS.length)],bagage:false,place:hasard(6),ouvert:false,choix:null,
+const exemple=()=>norm(sujet('Comment utiliser AMUDDU sans savoir lire ?',{demo:true,sid:'exemple-amuddu',cree:false,urg:1,resp:'Marta',date:'Samedi 9 janvier, 18 h',phrase:'',pseudo:PSEUDOS[hasard(PSEUDOS.length)],bagage:false,place:hasard(6),ouvert:false,choix:null,
   notes:[note("Demander à quelqu'un qui ne lit pas ce qui le bloque en premier.")],
   pistes:[{...idee('Des images à la place des mots'),args:0,morceau:"Comprendre l'écran",pour:'On comprend sans lire.',contre:'Une image peut avoir un autre sens ailleurs.'},
     {...idee('La voix du téléphone'),args:0,morceau:'Entendre',pour:'Elle ne pèse presque rien.',contre:"Elle change d'un téléphone à l'autre."},
@@ -203,10 +203,10 @@ function zele(){
   const resp=idee("Une assurance pour l'association",{dos:assu.id,etat:1,args:[arg(1,'Couvre les bénévoles et les visiteurs'),arg(0,'Il faut la payer chaque année')]});
   const prix=idee('Chacun donne ce qu\'il veut',{dos:argent.id,args:[arg(1,'Personne n\'est refusé'),arg(0,'On ne sait pas combien va rentrer')],chiffres:[{id:code(),quoi:'Assurance',nb:180,sens:0},{id:code(),quoi:'Caisse à outils',nb:240,sens:0},{id:code(),quoi:'Dons espérés, 6 mois',nb:500,sens:1}]});
   const outils=idee('Demander des outils aux habitants',{dos:mat.id,args:[arg(1,'Gratuit, et ça fait connaître l\'atelier'),arg(0,'Qualité inégale')]});
-  const e1=etape("Demander l'accord écrit de la mairie",{jour:dans(-3),qui:'Julie',ref:'i:'+salle.id,fait:true}),e2=etape("Comparer deux assurances",{jour:dans(6),qui:'Karim',ref:'d:'+assu.id}),
-    e3=etape("Signer l'assurance",{jour:dans(16),qui:'Julie',ref:'i:'+resp.id,apres:e2.id}),e4=etape('Collecter les outils',{jour:dans(20),qui:'Sophie',ref:'i:'+outils.id}),
+  const e1=etape("Demander l'accord écrit de la mairie",{jour:dans(-3),qui:'Marta',ref:'i:'+salle.id,fait:true}),e2=etape("Comparer deux assurances",{jour:dans(6),qui:'Karim',ref:'d:'+assu.id}),
+    e3=etape("Signer l'assurance",{jour:dans(16),qui:'Marta',ref:'i:'+resp.id,apres:e2.id}),e4=etape('Collecter les outils',{jour:dans(20),qui:'Sophie',ref:'i:'+outils.id}),
     e5=etape('Soirée d\'essai avec trois vélos',{jour:dans(27),qui:'Thomas',ref:'i:'+salle.id,apres:e3.id}),e6=etape("Ouvrir l'atelier",{jour:dans(45),qui:'Tous',apres:e5.id});
-  return sujet('Comment ouvrir un atelier de réparation de vélos ?',{sid:'exemple-velos',urg:1,resp:'Julie',date:'',dossiers:[lieu,assu,argent,mat,gens],pistes:[salle,cour,resp,prix,outils],
+  return sujet('Comment ouvrir un atelier de réparation de vélos ?',{sid:'exemple-velos',urg:1,resp:'Marta',date:'',dossiers:[lieu,assu,argent,mat,gens],pistes:[salle,cour,resp,prix,outils],
     notes:[note('Et si on invitait quelqu\'un du métier une fois par mois ?',{dos:gens.id}),note('Trouver un nom qui donne envie.')],
     etapes:[e1,e2,e3,e4,e5,e6],liens:[{id:code(),a:'i:'+salle.id,k:1,b:'i:'+resp.id},{id:code(),a:'i:'+cour.id,k:3,b:'i:'+salle.id}].slice(0,1),
     dec:{id:salle.id,titre:salle.t,txt:'On prend le garage, deux soirs par semaine.',jour:jour(),par:'',moi:false,montre:false}})}
@@ -215,6 +215,8 @@ let S,msg='';try{S=JSON.parse(localStorage.getItem(CLE))}catch(x){}
 if(!S||!Array.isArray(S.sujets))S={moi:'',sujets:[zele(),exemple()],n:2,look:'toto'};
 if(S.n!==2){try{localStorage.setItem(CLE+'-avant',JSON.stringify(S))}catch(x){}S.sujets=S.sujets.map(norm);S.n=2;S.look='toto'}
 for(const d of S.sujets)if(!Array.isArray(d.avis))d.avis=[];
+/* dans les deux exemples seulement, la responsable s'appelle Marta ; un vrai prenom ecrit ailleurs n'est pas touche */
+if(!S.marta){for(const d of S.sujets)if(/^exemple-/.test(d.sid)){const j=x=>x==='Ju'+'lie'?'Marta':x;d.resp=j(d.resp);for(const x of d.etapes||[])x.qui=j(x.qui)}S.marta=1}
 if(!LOOKS.some(l=>l[0]===S.look))S.look='toto';
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(x){msg="Ce téléphone n'a pas pu enregistrer."}};
 /* D sujet ouvert, F dossier ouvert ('' = tout le sujet), P idee, E etape, NT note */
