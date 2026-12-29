@@ -734,7 +734,21 @@ async function cfSupprimer(f,faire){
 const cfOubli=()=>cfFenetre({titre:cfT('Code oublié','Forgotten code'),notes:[cfT('Personne ne peut retrouver ce code, ni ouvrir ou supprimer ce dossier sans lui.','Nobody can recover this code, or open or delete this folder without it.'),cfT('Cherche le papier où tu l’as écrit. Essaie aussi avec et sans les accents.','Look for the paper you wrote it on. Also try with and without accents.'),cfT('Si une ancienne sauvegarde date d’avant le code, elle contient encore le dossier lisible.','If an older backup was made before the code, it still holds the readable folder.')],ok:cfT('Compris','OK')});
 /* ---------- code sur la sauvegarde entière (facultatif) ----------
    Rend {code}, {} (sans code) ou null (annulé). */
+/* le nom et le code de la dernière sauvegarde ouverte ou faite : en mémoire seulement, oubliés quand la page se ferme */
+let bkMemo=null,cfLu='';
+/* « TOTO 2026-12-28 21h36 - Grand test - protégé (1).json » → « Grand test » */
+function bkPetitNom(n){
+  let x=String(n||'').normalize('NFC').replace(/\.(json|txt|zip)$/i,'').replace(/\s*\(\d+\)$/,'');
+  if(/^totonoeru-/i.test(x))return'';
+  x=x.replace(/^TOTO(?=\s|$)\s*/i,'').replace(/^\d{4}-\d{2}-\d{2}( \d{2}h\d{2})?/,'').replace(/( - |^)(protégé|protected)$/i,'').replace(/^\s*-\s*/,'').trim();
+  return /^\d+ (dossiers?|folders?)$/i.test(x)?'':x.slice(0,40).trim()}
 async function cfDemander(){
+  if(bkMemo){const m=bkMemo,r=await cfFenetre({titre:cfT('Enregistrer tes changements ?','Save your changes?'),notes:[
+      m.nom?cfT('Nom : ','Name: ')+m.nom:cfT('Ce fichier n’a pas de petit nom.','This file has no short name.'),
+      m.code?cfT('Protégé avec le même code. TOTONOERU s’en souvient tant que cette page est ouverte, puis l’oublie.','Protected with the same code. TOTONOERU remembers it while this page is open, then forgets it.'):cfT('⚠️ Sans code : toute personne qui trouve ce fichier peut le lire.','⚠️ No code: anyone who finds this file can read it.'),
+      cfT('Un nouveau fichier est créé, avec la date et l’heure. L’ancien n’est pas effacé.','A new file is created, with the date and time. The old one is not deleted.')],
+    ok:m.code?cfT('Même nom, même code','Same name, same code'):cfT('Même nom, sans code','Same name, no code'),sans:cfT('Changer le nom ou le code','Change the name or code')});
+    if(!r)return null;if(r!=='sans')return{...m}}
   if(!cfDispo())return{};let code='';const nom={v:''};
   const r=await cfFenetre({nom,titre:cfT('Protéger cette sauvegarde avec un code ?','Protect this backup with a code?'),notes:[
     cfT('C’est facultatif. Sans code, toute personne qui trouve ce fichier peut lire les dossiers qui n’ont pas de cadenas.','This is optional. Without a code, anyone who finds this file can read the folders that have no lock.'),
@@ -756,10 +770,10 @@ async function cfProteger(blob,code){
   for(let i=0;i<c.length;i+=49152*16)m.push(new Blob([cf64(c.subarray(i,i+49152*16))]));
   m.push('"}');return new Blob(m,{type:'application/json'})}
 /* un fichier protégé demande son code ; les autres passent sans rien changer */
-async function cfLireFichier(x){
+async function cfLireFichier(x){cfLu='';
   if(!x||x.eja_protege!==1)return x;
   if(!cfValide(x))throw new Error('abime');let y=null;
-  const r=await cfFenetre({titre:cfT('Cette sauvegarde est protégée','This backup is protected'),champs:1,ok:cfT('Ouvrir','Open'),refus:async c=>{y=JSON.parse(await cfDecoder(await cfCle(c,cfDe64(x.s),x.t),x))}});
+  const r=await cfFenetre({titre:cfT('Cette sauvegarde est protégée','This backup is protected'),champs:1,ok:cfT('Ouvrir','Open'),refus:async c=>{y=JSON.parse(await cfDecoder(await cfCle(c,cfDe64(x.s),x.t),x));cfLu=c}});
   if(!r)throw new Error('annule');return y}
 setInterval(()=>{for(const o of [...cfOuverts.values()])if(o.fin<=Date.now()&&!document.querySelector('.cfw'))cfFermer(o.f).then(cfRefaire)},5000);
 
@@ -1737,7 +1751,7 @@ $('#importFile').onchange=async e=>{
     let txt=isZip?await readZipJson(buf):new TextDecoder().decode(buf);
     let x=await cfLireFichier(JSON.parse(txt));{const a=amFromBackup(x);if(a){e.target.value='';$('#dataModal').classList.remove('show');amOpen(a);return}}
     if(!x||!Array.isArray(x.folders)||!Array.isArray(x.inbox))throw 0;
-    if(await bkAccord(x,file.name)){delete x.sauveLe;data={folders:[],inbox:[],theme:'light',notified:{},...x};sanitizeData();draft=data.inboxDraft;page='home';activeId=null;save();applyTheme();applySettings();$('#dataModal').classList.remove('show');render();toast(t('toast.restoredBak'))}
+    const lu=cfLu;cfLu='';if(await bkAccord(x,file.name)){bkMemo={code:lu,nom:bkPetitNom(file.name)};delete x.sauveLe;data={folders:[],inbox:[],theme:'light',notified:{},...x};sanitizeData();draft=data.inboxDraft;page='home';activeId=null;save();applyTheme();applySettings();$('#dataModal').classList.remove('show');render();toast(t('toast.restoredBak'))}
   }catch(_){if(!_||_.message!=='annule')toast(t('toast.invalidBak'))}
   e.target.value='';
 };
@@ -1832,7 +1846,7 @@ $('#eraseBtn').onclick=()=>{
   if(!confirm(t('priv.eraseConfirm')))return;
   clearTimeout(saveTimer);saveTimer=null;
   try{localStorage.removeItem(STORE)}catch(_){}
-  data={folders:[],inbox:[],theme:data.theme,notified:{}};sanitizeData();draft=data.inboxDraft;save();demoForget();
+  bkMemo=null;data={folders:[],inbox:[],theme:data.theme,notified:{}};sanitizeData();draft=data.inboxDraft;save();demoForget();
   page='home';activeId=null;$('#dataModal').classList.remove('show');render();toast(t('priv.erased'));
 };
 
@@ -1876,6 +1890,7 @@ document.addEventListener('change',e=>{const el=e.target;
 
 /* ================= Sauvegardes : rappel et partage hors ligne ================= */
 function markBackup(){data.lastBackup=new Date().toISOString();data.bkSnooze='';save();const b=document.querySelector('.bkbar');if(b)b.remove()}
+const bkRetenir=g=>{bkMemo={code:g.code||'',nom:g.nom||''}};
 const bkNom=garde=>cfNomFichier('TOTO',garde,data.folders.length);
 const bkJson=()=>JSON.stringify({...data,sauveLe:new Date().toISOString()});
 /* avant de remplacer : ce qu'il y a dans le fichier, ce qu'il y a ici, et ce qui serait perdu. Rend vrai si la personne accepte */
@@ -1890,7 +1905,7 @@ async function bkAccord(x,fichier){
     const r=await cfFenetre({titre:t('toast.confirmReplace'),notes,ok:t('btn.import'),sans:cfT('💾 Sauvegarder d’abord','💾 Back up first')});
     if(r!=='sans')return !!r;await backupJSON()}}
 async function backupJSON(){const garde=await cfDemander();if(!garde)return;flushNow();await cfMaj();const clair=new Blob([bkJson()],{type:'application/json'});let b=clair;if(garde.code)try{b=await cfProteger(clair,garde.code)}catch(e){toast(t('priv.fail'));return}
-  downloadBlob(b,bkNom(garde)+'.json');markBackup();toast(t('bk.done'))}
+  downloadBlob(b,bkNom(garde)+'.json');bkRetenir(garde);markBackup();toast(t('bk.done'))}
 async function shareBackup(){
   const garde=await cfDemander();if(!garde)return;
   flushNow();await cfMaj();let json=bkJson();const base=bkNom(garde);
@@ -1898,7 +1913,7 @@ async function shareBackup(){
   let file=new File([json],base+'.json',{type:'application/json'});
   if(!(navigator.canShare&&navigator.canShare({files:[file]})))file=new File([json],base+'.txt',{type:'text/plain'});
   if(!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})))return toast(t('share.fail'));
-  try{await navigator.share({files:[file],title:'TOTONOERU'});markBackup();toast(t('bk.done'))}catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){downloadBlob(file,file.name);markBackup();toast(t('bk.done'));return}toast(t('share.fail'))}}
+  try{await navigator.share({files:[file],title:'TOTONOERU'});bkRetenir(garde);markBackup();toast(t('bk.done'))}catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){downloadBlob(file,file.name);markBackup();toast(t('bk.done'));return}toast(t('share.fail'))}}
 async function shareFolder(f){
   flushNow();const md=folderMd(f);
   if(navigator.share){try{await navigator.share({title:f.name,text:md});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -2020,7 +2035,7 @@ async function demoStart(){
   flushNow();await cfMaj();const json=JSON.stringify(data);
   try{await realPut(json);const back=await realGet();if(back!==json)throw 0}catch(e){toast(t('demo.tooBig'));return}
   const keep={};SETTING_KEYS.forEach(k=>{if(k in data)keep[k]=data[k]});
-  data={...buildDemo(),...keep,demoMode:true};sanitizeData();draft=data.inboxDraft;save();
+  bkMemo=null;data={...buildDemo(),...keep,demoMode:true};sanitizeData();draft=data.inboxDraft;save();
   ['aboutModal','pistesModal','setModal','dataModal'].forEach(id=>{const m=$('#'+id);if(m)m.classList.remove('show')});
   page='home';activeId=null;render();window.scrollTo(0,0);toast(t('demo.startDone'))}
 async function demoExit(){
@@ -2028,7 +2043,7 @@ async function demoExit(){
   let x=null;try{x=json?JSON.parse(json):null}catch(e){}
   if(!x||typeof x!=='object'||!Array.isArray(x.folders)){x={folders:[],inbox:[],notified:{}}}
   const keep={};SETTING_KEYS.forEach(k=>{if(k in data)keep[k]=data[k]});
-  data={...x,...keep,demoMode:false};sanitizeData();draft=data.inboxDraft;save();demoForget();
+  bkMemo=null;data={...x,...keep,demoMode:false};sanitizeData();draft=data.inboxDraft;save();demoForget();
   page='home';activeId=null;render();window.scrollTo(0,0);toast(t('demo.exitDone'))}
 function demoBar(){
   const v=$('#view');if(!v)return;
